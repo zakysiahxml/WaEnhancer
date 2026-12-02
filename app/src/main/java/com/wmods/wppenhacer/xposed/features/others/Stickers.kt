@@ -2,6 +2,11 @@ package com.wmods.wppenhacer.xposed.features.others
 
 import android.content.SharedPreferences
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.ColorFilter
+import android.graphics.PixelFormat
+import android.graphics.Rect
+import android.graphics.drawable.Drawable
 import android.view.Gravity
 import android.view.View
 import android.widget.ImageView
@@ -29,7 +34,7 @@ class Stickers(classLoader: ClassLoader, preferences: SharedPreferences) :
                 view.tag = "wae_hooked"
                 view.setTouchClickAndLongClickListener(
                     onClick = {
-                        showAlertDialog(view)
+                        if (isMultiSelecting(view)) view.performClick() else showAlertDialog(view)
                     },
                     onLongClick = {
                         view.performLongClick()
@@ -79,6 +84,18 @@ class Stickers(classLoader: ClassLoader, preferences: SharedPreferences) :
     }
 
 
+    private fun isMultiSelecting(container: View): Boolean {
+        val ids = MULTI_SELECT_VIEWS.map { Utils.getID(it, "id") }.filter { it > 0 }
+        if (ids.isEmpty()) return false
+        var current: View? = container
+        repeat(MULTI_SELECT_SEARCH_DEPTH) {
+            val cell = current ?: return false
+            if (ids.any { cell.findViewById<View>(it)?.isShown == true }) return true
+            current = cell.parent as? View
+        }
+        return false
+    }
+
     private fun showAlertDialog(view: View) {
         val context = view.context
         val stickerView = view.findViewById<ImageView?>(
@@ -97,7 +114,33 @@ class Stickers(classLoader: ClassLoader, preferences: SharedPreferences) :
         val params = LinearLayout.LayoutParams(size, size)
         params.bottomMargin = padding
         image.layoutParams = params
-        image.setImageDrawable(stickerView.drawable)
+        stickerView.drawable?.let { source ->
+            image.setImageDrawable(object : Drawable() {
+                private val sourceBounds = Rect()
+
+                override fun draw(canvas: Canvas) {
+                    source.copyBounds(sourceBounds)
+                    source.bounds = bounds
+                    try {
+                        source.draw(canvas)
+                    } finally {
+                        source.bounds = sourceBounds
+                    }
+                    invalidateSelf()
+                }
+
+                override fun getIntrinsicWidth(): Int = source.intrinsicWidth
+
+                override fun getIntrinsicHeight(): Int = source.intrinsicHeight
+
+                override fun setAlpha(alpha: Int) = Unit
+
+                override fun setColorFilter(colorFilter: ColorFilter?) = Unit
+
+                @Deprecated("Deprecated in Java")
+                override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
+            })
+        }
         linearLayout.addView(image)
 
         val text = TextView(context)
@@ -125,5 +168,14 @@ class Stickers(classLoader: ClassLoader, preferences: SharedPreferences) :
     private companion object {
         const val STYLE_ARG_OUTLINE_ENABLED = 2
         const val FRAME_ARG_DRAW_OUTLINE = 6
+        const val MULTI_SELECT_SEARCH_DEPTH = 3
+        val MULTI_SELECT_VIEWS = listOf(
+            "icon_unselected_circle",
+            "icon_selected_circle",
+            "icon_background_panel",
+            "sticker_disable_foreground",
+            "multiselect_checkmark_icon",
+            "multiselect_disabled_panel"
+        )
     }
 }

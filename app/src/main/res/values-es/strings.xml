@@ -569,4 +569,11 @@
     <string name="status_expiration_time">Tiempo de expiración del estado</string>
     <string name="status_expiration_time_sum">Muestra en el visor de estados cuánto tiempo le queda a cada estado antes de expirar</string>
     <string name="status_expires_in">expira en %1$s</string>
+    <string name="bottom_bar_mode">Modo de etiqueta en la barra inferior</string>
+    <string name="bottom_bar_mode_sum">Elige cómo se muestran las etiquetas en la barra de navegación inferior.</string>
+    <string name="bottom_bar_mode_default">Predeterminado de WhatsApp</string>
+    <string name="bottom_bar_mode_auto">Automático</string>
+    <string name="bottom_bar_mode_selected">Seleccionado</string>
+    <string name="bottom_bar_mode_labeled">Etiquetado</string>
+    <string name="bottom_bar_mode_unlabeled">Sin etiquetar</string>
 </resources>

@@ -1,6 +1,5 @@
 package com.wmods.wppenhacer.xposed.features.listeners
 
-import android.app.Activity
 import android.content.SharedPreferences
 import android.os.Handler
 import android.os.Looper
@@ -12,12 +11,12 @@ import android.widget.ListAdapter
 import android.widget.ListView
 import com.highcapable.kavaref.KavaRef.Companion.resolve
 import com.highcapable.yukihookapi.extension.kavaref.hook
-import com.highcapable.yukihookapi.hook.core.YukiHookCreator
-import com.highcapable.yukihookapi.hook.param.HookParam
 import com.wmods.wppenhacer.xposed.core.Feature
 import com.wmods.wppenhacer.xposed.core.WppCore
 import com.wmods.wppenhacer.xposed.core.components.FMessageWpp
+import com.wmods.wppenhacer.xposed.core.devkit.Unobfuscator
 import com.wmods.wppenhacer.xposed.utils.ReflectionUtils
+import com.wmods.wppenhacer.xposed.utils.YukiLog
 import java.lang.ref.WeakReference
 import java.util.WeakHashMap
 import java.util.concurrent.CopyOnWriteArraySet
@@ -36,16 +35,11 @@ class ConversationItemListener(
     companion object {
         private const val FIELD_BOUND_MESSAGE_ID = "conversation_item_bound_message_id"
 
-        @JvmField
-        val conversationListeners = CopyOnWriteArraySet<OnConversationItemListener>()
+        private val conversationListeners = CopyOnWriteArraySet<OnConversationItemListener>()
 
-        var adapter: ListAdapter? = null
+        private var adapter: WeakReference<ListAdapter>? = null
 
-        @JvmField
-        val listItems = WeakHashMap<View, BoundConversationItem>()
-
-        private var hooked: YukiHookCreator.MemberHooker<HookParam>.Handle? = null
-        private var adapterActivity: WeakReference<Activity>? = null
+        private val listItems = WeakHashMap<View, BoundConversationItem>()
 
         @JvmStatic
         fun unwrapBaseAdapter(adapter: ListAdapter?): BaseAdapter? {
@@ -67,11 +61,17 @@ class ConversationItemListener(
         @JvmStatic
         fun notifyDataSetChanged() {
             Handler(Looper.getMainLooper()).post {
-                val baseAdapter = unwrapBaseAdapter(adapter)
+                val baseAdapter = unwrapBaseAdapter(adapter?.get())
                 baseAdapter?.notifyDataSetChanged()
             }
         }
 
+        @JvmStatic
+        fun addListener(listener: OnConversationItemListener) {
+            conversationListeners += listener
+        }
+
+        @JvmStatic
         fun getBoundMessageId(view: View): String? {
             return ReflectionUtils.getAdditionalInstanceField(
                 view,
@@ -79,8 +79,29 @@ class ConversationItemListener(
             ) as? String
         }
 
+        @JvmStatic
         fun isViewBoundToMessage(view: View, messageId: String): Boolean {
             return getBoundMessageId(view) == messageId
+        }
+
+        @JvmStatic
+        fun forEachBoundItem(action: (ViewGroup, FMessageWpp) -> Unit) {
+            for ((view, item) in listItems.entries.toList()) {
+                val row = view as? ViewGroup ?: continue
+                if (!row.isAttachedToWindow) continue
+                try {
+                    action(row, item.message)
+                } catch (e: Throwable) {
+                    YukiLog.log(e)
+                }
+            }
+        }
+
+        @JvmStatic
+        fun findBoundView(key: FMessageWpp.Key): ViewGroup? {
+            return listItems.entries.firstOrNull { (view, item) ->
+                view.isAttachedToWindow && item.message.key == key
+            }?.key as? ViewGroup
         }
 
         private fun bindViewToMessage(view: View, fMessage: FMessageWpp): BoundConversationItem {
@@ -102,12 +123,8 @@ class ConversationItemListener(
     @Throws(Throwable::class)
     override fun doHook() {
         WppCore.addListenerActivity { activity, type ->
-            if (adapterActivity?.get() === activity && type == WppCore.ActivityChangeState.ChangeType.DESTROYED) {
-                hooked?.remove()
-                hooked = null
+            if (activity.javaClass.simpleName == "Conversation" && type == WppCore.ActivityChangeState.ChangeType.DESTROYED) {
                 adapter = null
-                adapterActivity = null
-                listItems.clear()
             }
         }
 
@@ -117,68 +134,79 @@ class ConversationItemListener(
             parameters(ListAdapter::class.java)
         }.hook {
             before {
-                if (conversationListeners.isEmpty()) return@before
-                val currentActivity = WppCore.getCurrentConversation()
-                if (currentActivity == null) {
-                    return@before
-                }
+                if (WppCore.getCurrentConversation() == null) return@before
 
                 val listView = instance as ListView
-                if (listView.id != android.R.id.list) {
-                    return@before
-                }
+                if (listView.id != android.R.id.list) return@before
 
                 var currentAdapter = args[0] as? ListAdapter
                 if (currentAdapter is HeaderViewListAdapter) {
                     currentAdapter = currentAdapter.wrappedAdapter
                 }
+                if (currentAdapter == null) return@before
 
-                if (currentAdapter == null) {
-                    return@before
-                }
+                adapter = WeakReference(currentAdapter)
+            }
+        }
 
-                adapter = currentAdapter
-                adapterActivity = WeakReference(currentActivity)
+        hookAdapterGetView(Unobfuscator.loadBubbleRelativeLayoutClass(classLoader))
+        runCatching { hookPartialConversationRowUpdates() }.onFailure { logDebug(it) }
+    }
 
-                for (listener in conversationListeners) {
-                    listener.onAttachAdapter(adapter)
-                }
+    private fun hookAdapterGetView(bubbleView: Class<*>) {
+        Unobfuscator.loadConversationAdapterGetViewMethod(classLoader).hook {
+            after {
+                val row = result as? ViewGroup ?: return@after
+                if (!bubbleView.isInstance(row)) return@after
+                val fMessage = getRowMessage(row) ?: return@after
+                bindViewToMessage(row, fMessage)
+                notifyItemBind(fMessage, row)
+            }
+        }
+    }
 
-                hooked?.remove()
+    private fun hookPartialConversationRowUpdates() {
+        val method = Unobfuscator.loadRefreshConversationMethod(classLoader)
+        val updateTypeIndex = method.parameterTypes.indexOfFirst { it == Int::class.javaPrimitiveType }
 
-                val method = ReflectionUtils.findMethodBestMatch(
-                    adapter!!.javaClass, "getView",
-                    Int::class.javaPrimitiveType,
-                    View::class.java,
-                    ViewGroup::class.java
-                )
+        method.hook {
+            after {
+                if (conversationListeners.isEmpty()) return@after
+                if (WppCore.getCurrentConversation() == null) return@after
 
-                hooked = method.hook {
-                    after {
-                        if (conversationListeners.isEmpty()) return@after
-                        val activeAdapter = adapter ?: return@after
-                        if (instanceOrNull !== activeAdapter) return@after
+                val row = args[0] as? ViewGroup ?: return@after
+                val updatedObj = args[1] ?: return@after
+                val updateType = args.getOrNull(updateTypeIndex) as? Int ?: return@after
+                val fMessage = getRowMessage(row) ?: return@after
+                if (fMessage.key != FMessageWpp(updatedObj).key) return@after
 
-                        val position = args[0] as Int
-                        val convertView = args[1] as? View
-                        val viewGroup = result as? ViewGroup ?: return@after
+                bindViewToMessage(row, fMessage)
+                notifyItemUpdate(fMessage, row, updateType)
+            }
+        }
+    }
 
-                        val fMessageObj = activeAdapter.getItem(position) ?: return@after
+    private fun getRowMessage(row: ViewGroup): FMessageWpp? {
+        val fMessageObj = ReflectionUtils.callMethod(row, "getFMessage") ?: return null
+        return FMessageWpp(fMessageObj)
+    }
 
-                        if (!FMessageWpp.TYPE.isInstance(fMessageObj)) return@after
-                        val fMessage = FMessageWpp(fMessageObj)
+    private fun notifyItemBind(fMessage: FMessageWpp, viewGroup: ViewGroup) {
+        for (listener in conversationListeners) {
+            try {
+                listener.onItemBind(fMessage, viewGroup)
+            } catch (e: Throwable) {
+                logDebug(e)
+            }
+        }
+    }
 
-                        bindViewToMessage(viewGroup, fMessage)
-
-                        for (listener in conversationListeners) {
-                            try {
-                                listener.onItemBind(fMessage, viewGroup, position, convertView)
-                            } catch (e: Throwable) {
-                                logDebug(e)
-                            }
-                        }
-                    }
-                }
+    private fun notifyItemUpdate(fMessage: FMessageWpp, viewGroup: ViewGroup, updateType: Int) {
+        for (listener in conversationListeners) {
+            try {
+                listener.onItemUpdate(fMessage, viewGroup, updateType)
+            } catch (e: Throwable) {
+                logDebug(e)
             }
         }
     }
@@ -187,26 +215,16 @@ class ConversationItemListener(
         return "Conversation Item Listener"
     }
 
-    abstract class OnConversationItemListener {
-        /**
-         * Called when a message item is rendered in the conversation
-         *
-         * @param fMessage The message
-         * @param view     The view associated with the item
-         * @param position The position
-         * @param convertView The view from the adapter
-         * @throws Throwable Errors caught in the hook
-         */
-        @Throws(Throwable::class)
-        abstract fun onItemBind(
+    fun interface OnConversationItemListener {
+        fun onItemBind(
             fMessage: FMessageWpp,
-            view: ViewGroup,
-            position: Int,
-            convertView: View?
+            viewGroup: ViewGroup
         )
 
-        open fun onAttachAdapter(adapter: ListAdapter?) {
-            // TODO
-        }
+        fun onItemUpdate(
+            fMessage: FMessageWpp,
+            viewGroup: ViewGroup,
+            updateType: Int
+        ) = onItemBind(fMessage, viewGroup)
     }
 }

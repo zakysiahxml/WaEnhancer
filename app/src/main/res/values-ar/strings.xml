@@ -569,4 +569,11 @@
     <string name="status_expiration_time">وقت انتهاء الحالة</string>
     <string name="status_expiration_time_sum">يعرض في عارض الحالة الوقت المتبقي قبل انتهاء كل حالة</string>
     <string name="status_expires_in">تنتهي خلال %1$s</string>
+    <string name="bottom_bar_mode">وضع تسمية الشريط السفلي</string>
+    <string name="bottom_bar_mode_sum">اختر كيفية عرض التسميات في شريط التنقل السفلي</string>
+    <string name="bottom_bar_mode_default">افتراضي واتساب</string>
+    <string name="bottom_bar_mode_auto">تلقائي</string>
+    <string name="bottom_bar_mode_selected">المحدد فقط</string>
+    <string name="bottom_bar_mode_labeled">مع التسميات</string>
+    <string name="bottom_bar_mode_unlabeled">بدون تسميات</string>
 </resources>

@@ -1,3 +1,25 @@
+[NEW]
+* Added support for WhatsApp and WhatsApp Business 2.26.47.xx
+* New option to choose how the names under the bottom bar icons are shown: always, only on the open tab, or never
+
+[IMPROVED]
+* Do Not Disturb now also blocks calls that arrive while WhatsApp is closed
+* Calls from locked chats no longer show up in the missed call notification
+* High quality voice notes keep their full quality during quiet moments
+* When selecting several stickers, a tap now selects the sticker, and stickers with sound now appear in the confirmation window
+* You can now select message text by dragging your finger over it
+* Lower battery use with custom themes and with the scrolling text in the top bar
+* Smoother chat screen when marking messages as seen
+* Replying to a status now marks only that status as seen, instead of every status from the contact
+* More reliable removal of the "Delete for everyone" time limit
+
 [FIXED]
-* Fixed Instagram-style status not loading on newer WhatsApp versions
-* Fixed an empty gap left at the top of the chat list when hiding the chat filters, mainly for users with locked chats
+* Fixed the floating bottom bar covering the new chat and camera buttons, and the highlight of the open tab going past the bar's rounded corners
+* Fixed status downloads not working on newer WhatsApp versions
+* Fixed the custom time format not working on newer WhatsApp versions
+* Fixed custom themes crashing WhatsApp when they use calculations such as calc()
+* Fixed keyboxes not loading when their text was indented or on a single line
+* Fixed features acting on the wrong chat after going back to a chat opened earlier
+* Fixed your own number not being detected in some cases
+* Fixed the module stopping working after updating WhatsApp or the module while WhatsApp was open
+* Fixed the broadcast icon appearing on the wrong messages

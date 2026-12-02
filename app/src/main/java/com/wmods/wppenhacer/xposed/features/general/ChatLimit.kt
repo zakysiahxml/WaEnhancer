@@ -20,6 +20,7 @@ import com.wmods.wppenhacer.xposed.utils.ReflectionUtils
 import com.wmods.wppenhacer.xposed.utils.Utils
 import com.wmods.wppenhacer.xposed.utils.YukiLog
 import java.lang.ref.WeakReference
+import java.util.concurrent.TimeUnit
 
 class ChatLimit(loader: ClassLoader, preferences: SharedPreferences) :
     Feature(loader, preferences) {
@@ -60,7 +61,14 @@ class ChatLimit(loader: ClassLoader, preferences: SharedPreferences) :
         }
 
         if (revokeallmessages) {
-            var unhooked: YukiHookCreator.MemberHooker<HookParam>.Handle? = null
+            val maxAge = TimeUnit.DAYS.toMillis(3)
+            val bypassTimeLimit = ThreadLocal<Boolean>()
+
+            chatLimitDeleteMethod.hook {
+                after {
+                    if (bypassTimeLimit.get() == true) result = 0L
+                }
+            }
 
             chatLimitDelete2Method.hook {
                 before {
@@ -70,28 +78,15 @@ class ChatLimit(loader: ClassLoader, preferences: SharedPreferences) :
                     )
                     if (list.isEmpty()) return@before
                     val listMessages = list[0]!!.second
-                    var isExpired = false
-                    for (fmessageObj in listMessages) {
-                        val timestamp = fmessageTimestampMethod.getLong(fmessageObj)
-                        // verify message is expired (max: 3 days)
-                        if (System.currentTimeMillis() - timestamp > 3 * 24 * 60 * 60 * 1000) {
-                            isExpired = true
-                            break
-                        }
+                    val now = System.currentTimeMillis()
+                    val hasExpired = listMessages.any { fmessageObj ->
+                        now - fmessageTimestampMethod.getLong(fmessageObj) > maxAge
                     }
-                    if (!isExpired) {
-                        unhooked = chatLimitDeleteMethod.hook {
-                            after {
-                                if (ReflectionUtils.isCalledFromMethod(chatLimitDelete2Method)) {
-                                    result = 0L
-                                }
-                            }
-                        }
-                    }
+                    if (!hasExpired) bypassTimeLimit.set(true)
                 }
 
                 after {
-                    unhooked?.remove()
+                    bypassTimeLimit.remove()
                 }
             }
         }

@@ -10,6 +10,7 @@
         <item>2.26.44.xx</item>
         <item>2.26.45.xx</item>
         <item>2.26.46.xx</item>
+        <item>2.26.47.xx</item>
     </string-array>
     <string-array name="supported_versions_business">
         <item>2.26.38.xx</item>
@@ -21,8 +22,24 @@
         <item>2.26.44.xx</item>
         <item>2.26.45.xx</item>
         <item>2.26.46.xx</item>
+        <item>2.26.47.xx</item>
     </string-array>
 
+
+    <string-array name="bottom_bar_mode_entries">
+        <item>@string/bottom_bar_mode_default</item>
+        <item>@string/bottom_bar_mode_auto</item>
+        <item>@string/bottom_bar_mode_selected</item>
+        <item>@string/bottom_bar_mode_labeled</item>
+        <item>@string/bottom_bar_mode_unlabeled</item>
+    </string-array>
+    <string-array name="bottom_bar_mode_values">
+        <item>default</item>
+        <item>-1</item>
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
 
     <string-array name="antirevoke_entries">
         <item>@string/antirevoke_buttons_desable</item>

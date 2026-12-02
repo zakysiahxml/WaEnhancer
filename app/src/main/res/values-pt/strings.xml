@@ -578,4 +578,11 @@
     <string name="status_expiration_time">Tempo de expiração do estado</string>
     <string name="status_expiration_time_sum">Mostra no visualizador de estados quanto tempo falta para cada estado expirar</string>
     <string name="status_expires_in">expira em %1$s</string>
+    <string name="bottom_bar_mode">Modo dos rótulos da barra inferior</string>
+    <string name="bottom_bar_mode_sum">Escolha como os rótulos serão exibidos na barra de navegação inferior</string>
+    <string name="bottom_bar_mode_default">Padrão do WhatsApp</string>
+    <string name="bottom_bar_mode_auto">Automático</string>
+    <string name="bottom_bar_mode_selected">Selecionado</string>
+    <string name="bottom_bar_mode_labeled">Com rótulo</string>
+    <string name="bottom_bar_mode_unlabeled">Sem rótulo</string>
 </resources>

@@ -1,13 +1,18 @@
 package com.wmods.wppenhacer.xposed.core.devkit
 
+import com.wmods.wppenhacer.xposed.utils.YukiLog
 import org.luckypray.dexkit.DexKitBridge
+import java.io.File
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
-class DexKitManager(private val apkPath: String) {
+class DexKitManager(
+    private val apkPath: String,
+    private val classLoader: ClassLoader?
+) {
 
     fun interface BridgeCallable<T> {
         @Throws(Exception::class)
@@ -80,7 +85,12 @@ class DexKitManager(private val apkPath: String) {
     private fun createBridge(): DexKitBridge {
         return try {
             System.loadLibrary("dexkit")
-            DexKitBridge.create(apkPath)
+            if (classLoader != null && !File(apkPath).exists()) {
+                YukiLog.log("APK $apkPath no longer exists, creating DexKit bridge from memory")
+                DexKitBridge.create(classLoader, true)
+            } else {
+                DexKitBridge.create(apkPath)
+            }
         } catch (e: Throwable) {
             throw RuntimeException("Failed to initialize DexKit bridge", e)
         }

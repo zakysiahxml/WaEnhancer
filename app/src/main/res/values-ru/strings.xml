@@ -569,4 +569,11 @@
     <string name="status_expiration_time">Время до истечения статуса</string>
     <string name="status_expiration_time_sum">Показывает в просмотре статусов, сколько времени осталось до истечения каждого статуса</string>
     <string name="status_expires_in">истекает через %1$s</string>
+    <string name="bottom_bar_mode">Режим подписей нижней панели</string>
+    <string name="bottom_bar_mode_sum">Выберите, как будут отображаться подписи в нижней панели навигации</string>
+    <string name="bottom_bar_mode_default">По умолчанию WhatsApp</string>
+    <string name="bottom_bar_mode_auto">Автоматически</string>
+    <string name="bottom_bar_mode_selected">Только выбранная</string>
+    <string name="bottom_bar_mode_labeled">С подписями</string>
+    <string name="bottom_bar_mode_unlabeled">Без подписей</string>
 </resources>

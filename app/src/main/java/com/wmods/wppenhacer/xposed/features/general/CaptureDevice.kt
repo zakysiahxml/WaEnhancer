@@ -1,7 +1,6 @@
 package com.wmods.wppenhacer.xposed.features.general
 
 import android.content.SharedPreferences
-import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import com.wmods.wppenhacer.R
@@ -44,14 +43,9 @@ class CaptureDevice(classLoader: ClassLoader, xprefs: SharedPreferences) : Featu
             }
         }
 
-        ConversationItemListener.conversationListeners.add(
-            object : ConversationItemListener.OnConversationItemListener() {
-                override fun onItemBind(
-                    fMessage: FMessageWpp,
-                    view: ViewGroup,
-                    position: Int,
-                    convertView: View?
-                ) {
+        ConversationItemListener.addListener(
+            object : ConversationItemListener.OnConversationItemListener {
+                override fun onItemBind(fMessage: FMessageWpp, view: ViewGroup) {
                     updateDeviceIndicator(fMessage, view)
                 }
             }

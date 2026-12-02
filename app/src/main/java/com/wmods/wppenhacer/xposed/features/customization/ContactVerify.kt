@@ -28,6 +28,7 @@ class ContactVerify(loader: ClassLoader, preferences: SharedPreferences) :
     companion object {
         private const val TAG_CONTACT_CHECKER = "contact_checker"
         private const val STATUS_NOT_ADDED = 401
+        private const val MARQUEE_REPEATS = 1
     }
 
     private val state = ContactCheckState()
@@ -37,7 +38,7 @@ class ContactVerify(loader: ClassLoader, preferences: SharedPreferences) :
         return TextView(activity).apply {
             ellipsize = TextUtils.TruncateAt.MARQUEE
             isSingleLine = true
-            marqueeRepeatLimit = -1
+            marqueeRepeatLimit = MARQUEE_REPEATS
             textSize = 10f
             isFocusable = true
             isFocusableInTouchMode = true

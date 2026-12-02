@@ -21,6 +21,7 @@ import java.lang.reflect.Modifier
 import java.util.Collections
 import java.util.WeakHashMap
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.locks.ReentrantReadWriteLock
 
 class LockedChatsEnhancer(classLoader: ClassLoader, preferences: SharedPreferences) :
     Feature(classLoader, preferences) {
@@ -166,6 +167,55 @@ class LockedChatsEnhancer(classLoader: ClassLoader, preferences: SharedPreferenc
         }.onFailure { logDebug(it) }
 
         hookStatusPlaybackCarousel(lockedChatsField)
+        hookMissedCallNotification(lockedChatsField)
+    }
+
+    private fun hookMissedCallNotification(lockedChatsField: Field) {
+        val method = Unobfuscator.loadUpdateMissedCallNotificationMethod(classLoader) ?: run {
+            logDebug("Missed call notification update not found")
+            return
+        }
+        method.hook {
+            before {
+                val manager = args[0] ?: return@before
+                val lockedIdentifiers = getLockedIdentifiers(lockedChatsField)
+                if (lockedIdentifiers.isEmpty()) return@before
+                val listField = ReflectionUtils.findFieldUsingFilterIfExists(manager.javaClass) {
+                    !Modifier.isStatic(it.modifiers) && List::class.java.isAssignableFrom(it.type)
+                }?.apply { isAccessible = true } ?: return@before
+                val lock = ReflectionUtils.findFieldUsingFilterIfExists(manager.javaClass) {
+                    !Modifier.isStatic(it.modifiers) && it.type == ReentrantReadWriteLock::class.java
+                }?.apply { isAccessible = true }?.get(manager) as? ReentrantReadWriteLock
+                lock?.writeLock()?.lock()
+                try {
+                    val calls = listField.get(manager) as? List<*> ?: return@before
+                    val visibleCalls = calls.filterNot { isCallLogLocked(it, lockedIdentifiers) }
+                    if (visibleCalls.size != calls.size) {
+                        listField.set(manager, ArrayList(visibleCalls))
+                    }
+                } finally {
+                    lock?.writeLock()?.unlock()
+                }
+            }
+        }
+    }
+
+    private fun isCallLogLocked(callLog: Any?, lockedIdentifiers: Set<String>): Boolean {
+        if (callLog == null) return false
+        val groupJid = ReflectionUtils.findFieldUsingFilterIfExists(callLog.javaClass) {
+            it.type.name.endsWith(".GroupJid")
+        }?.apply { isAccessible = true }?.get(callLog)
+        if (groupJid != null) return isUserLocked(UserJid(groupJid), lockedIdentifiers)
+        val userJidType = UserJid.TYPE_USERJID
+        val keyField = ReflectionUtils.findFieldUsingFilterIfExists(callLog.javaClass) { field ->
+            field.type.declaredFields.any { userJidType.isAssignableFrom(it.type) } &&
+                    field.type.declaredFields.any { it.type == String::class.java }
+        }?.apply { isAccessible = true } ?: return false
+        val key = keyField.get(callLog) ?: return false
+        val peerJid = ReflectionUtils.findFieldUsingFilterIfExists(key.javaClass) {
+            userJidType.isAssignableFrom(it.type)
+        }?.apply { isAccessible = true }?.get(key) ?: return false
+        return isUserLocked(UserJid(peerJid), lockedIdentifiers)
     }
 
     private fun hookStatusPlaybackCarousel(lockedChatsField: Field) {

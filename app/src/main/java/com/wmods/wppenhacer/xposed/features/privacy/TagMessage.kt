@@ -45,24 +45,19 @@ class TagMessage(loader: ClassLoader, preferences: SharedPreferences) :
     }
 
     private fun hookBroadcastView() {
-        ConversationItemListener.conversationListeners.add(object : OnConversationItemListener() {
-            override fun onItemBind(
-                fMessage: FMessageWpp,
-                view: ViewGroup,
-                position: Int,
-                convertView: View?
-            ) {
-                if (fMessage.key.isFromMe) return
+        ConversationItemListener.addListener(object : OnConversationItemListener {
+            override fun onItemBind(fMessage: FMessageWpp, view: ViewGroup) {
                 val dateTextView = view.findViewById<TextView>(Utils.getID("date", "id")) ?: return
                 val dateWrapper = dateTextView.parent as ViewGroup
                 val id = Utils.getID("broadcast_icon", "id")
                 val res = dateWrapper.findViewById<View?>(id)
-                if (fMessage.isBroadcast && res == null) {
+                val isBroadcast = !fMessage.key.isFromMe && fMessage.isBroadcast
+                if (isBroadcast && res == null) {
                     val broadcast = ImageView(dateWrapper.context)
                     broadcast.id = id
                     broadcast.setImageDrawable(DesignUtils.getDrawableByName("broadcast_status_icon"))
                     dateWrapper.addView(broadcast, 0)
-                } else if (!fMessage.isBroadcast && res != null) {
+                } else if (!isBroadcast && res != null) {
                     dateWrapper.removeView(res)
                 }
             }

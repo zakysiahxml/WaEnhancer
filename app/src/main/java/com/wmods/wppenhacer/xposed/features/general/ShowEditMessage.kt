@@ -77,14 +77,9 @@ class ShowEditMessage(loader: ClassLoader, preferences: SharedPreferences) :
 
         val strEmoji = "\uD83D\uDCDD"
 
-        ConversationItemListener.conversationListeners.add(
-            object : OnConversationItemListener() {
-                override fun onItemBind(
-                    fMessage: FMessageWpp,
-                    view: ViewGroup,
-                    position: Int,
-                    convertView: View?
-                ) {
+        ConversationItemListener.addListener(
+            object : OnConversationItemListener {
+                override fun onItemBind(fMessage: FMessageWpp, view: ViewGroup) {
                     val textView =
                         view.findViewById<View?>(Utils.getID("edit_label", "id")) as TextView?
                     if (textView != null) {

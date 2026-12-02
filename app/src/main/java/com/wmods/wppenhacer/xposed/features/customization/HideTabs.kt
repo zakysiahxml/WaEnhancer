@@ -6,6 +6,7 @@ import android.view.MenuItem
 import android.view.View
 import com.highcapable.kavaref.KavaRef.Companion.resolve
 import com.highcapable.yukihookapi.extension.kavaref.hook
+import com.highcapable.yukihookapi.extension.kavaref.hookAll
 import com.wmods.wppenhacer.xposed.core.Feature
 import com.wmods.wppenhacer.xposed.core.ViewHookDispatcher
 import com.wmods.wppenhacer.xposed.core.WppCore
@@ -18,6 +19,8 @@ class HideTabs(loader: ClassLoader, preferences: SharedPreferences) : Feature(lo
 
     @Throws(Throwable::class)
     override fun doHook() {
+        xprefs.getString("bottom_bar_mode", null)?.toIntOrNull()?.let { applyBottomBarMode(it) }
+
         val hidetabs = xprefs.getStringSet("hidetabs", null)
         val igstatus = xprefs.getBoolean("igstatus", false)
         if (hidetabs.isNullOrEmpty()) return
@@ -129,5 +132,19 @@ class HideTabs(loader: ClassLoader, preferences: SharedPreferences) : Feature(lo
         if (newIndex < 0) return 0
         if (newIndex >= SeparateGroup.tabs.size) return indexAtual
         return getNewTabIndex(hidetabs, indexAtual, newIndex)
+    }
+
+    private fun applyBottomBarMode(mode: Int) {
+        val bottomNavigationViewClass = Unobfuscator.loadBottomNavigationViewClass(classLoader)
+        bottomNavigationViewClass.resolve().optional(silent = true).firstMethodOrNull {
+            name = "setLabelVisibilityMode"
+            parameters(Int::class.javaPrimitiveType!!)
+            superclass()
+        }?.hook {
+            before { args[0] = mode }
+        }
+        bottomNavigationViewClass.resolve().constructor { }.hookAll {
+            after { ReflectionUtils.callMethod(instance, "setLabelVisibilityMode", mode) }
+        }
     }
 }

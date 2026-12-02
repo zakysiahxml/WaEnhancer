@@ -569,4 +569,11 @@
     <string name="status_expiration_time">Durum sona erme süresi</string>
     <string name="status_expiration_time_sum">Durum görüntüleyicide her durumun sona ermesine ne kadar kaldığını gösterir</string>
     <string name="status_expires_in">%1$s sonra sona erer</string>
+    <string name="bottom_bar_mode">Alt çubuk etiket modu</string>
+    <string name="bottom_bar_mode_sum">Alt gezinme çubuğunda etiketlerin nasıl gösterileceğini seçin</string>
+    <string name="bottom_bar_mode_default">WhatsApp varsayılanı</string>
+    <string name="bottom_bar_mode_auto">Otomatik</string>
+    <string name="bottom_bar_mode_selected">Seçili</string>
+    <string name="bottom_bar_mode_labeled">Etiketli</string>
+    <string name="bottom_bar_mode_unlabeled">Etiketsiz</string>
 </resources>

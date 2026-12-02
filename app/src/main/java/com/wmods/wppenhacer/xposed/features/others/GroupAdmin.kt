@@ -34,14 +34,8 @@ class GroupAdmin(classLoader: ClassLoader, preferences: SharedPreferences) :
         nameInGroupId = Utils.getID("name_in_group", "id")
         nameInGroupTvId = Utils.getID("name_in_group_tv", "id")
 
-        ConversationItemListener.conversationListeners.add(object :
-            ConversationItemListener.OnConversationItemListener() {
-            override fun onItemBind(
-                fMessage: FMessageWpp,
-                view: ViewGroup,
-                position: Int,
-                convertView: View?
-            ) {
+        ConversationItemListener.addListener(object : ConversationItemListener.OnConversationItemListener {
+            override fun onItemBind(fMessage: FMessageWpp, view: ViewGroup) {
                 try {
                     val chatCurrentJid = WppCore.getCurrentUserJid()
                     if (chatCurrentJid == null || !chatCurrentJid.isGroup) return

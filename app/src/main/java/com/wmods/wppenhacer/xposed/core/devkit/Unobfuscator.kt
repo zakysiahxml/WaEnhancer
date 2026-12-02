@@ -54,10 +54,10 @@ object Unobfuscator {
     val cacheClasses = ConcurrentHashMap<String, Class<*>>()
 
     @JvmStatic
-    fun initWithPath(path: String): Boolean {
+    fun initWithPath(path: String, classLoader: ClassLoader? = null): Boolean {
         return try {
             dexKitManager?.close()
-            dexKitManager = DexKitManager(path)
+            dexKitManager = DexKitManager(path, classLoader)
             true
         } catch (_: Exception) {
             false
@@ -669,6 +669,76 @@ object Unobfuscator {
                     paramCount = 2
                     paramTypes(null, "java.util.Calendar")
                 }
+            }.singleOrNull()?.let { return@getMethod it.getMethodInstance(classLoader) }
+
+            val patternHelper = bridge.findMethod {
+                matcher {
+                    usingNumbers(223, 224)
+                    modifiers = Modifier.STATIC
+                    returnType = "int"
+                    paramTypes("java.util.Locale", "boolean")
+                }
+            }.singleOrNull() ?: throw Exception("Time pattern helper not found")
+            patternHelper.callers.singleOrNull { caller ->
+                Modifier.isStatic(caller.modifiers) &&
+                        caller.returnTypeName == "java.lang.String" &&
+                        caller.paramTypeNames.size == 2 &&
+                        caller.paramTypeNames[1] == "java.util.Calendar"
+            }?.getMethodInstance(classLoader) ?: throw Exception("TimeToSeconds method not found")
+        }
+    }
+
+    @JvmStatic
+    fun loadCallingIncomingPushMethod(classLoader: ClassLoader): Method? {
+        return runCatching {
+            UnobfuscatorCache.getInstance().getMethod(classLoader) {
+                findFirstMethodUsingStrings(
+                    classLoader,
+                    StringMatchType.Equals,
+                    "CallingIncomingPushObserver/postPushPayloadWithPing"
+                )
+            }
+        }.getOrNull()
+    }
+
+    @JvmStatic
+    @Throws(Exception::class)
+    fun loadBubbleRelativeLayoutClass(classLoader: ClassLoader): Class<*> {
+        return UnobfuscatorCache.getInstance().getClass(classLoader) {
+            findFirstClassUsingStrings(
+                classLoader,
+                StringMatchType.Contains,
+                "BubbleRelativeLayout/ConversationRowText"
+            ) ?: throw ClassNotFoundException("BubbleRelativeLayout class not found")
+        }
+    }
+
+    @JvmStatic
+    @Throws(Exception::class)
+    fun loadConversationAdapterGetViewMethod(classLoader: ClassLoader): Method {
+        return UnobfuscatorCache.getInstance().getMethod(classLoader) {
+            bridge.findMethod {
+                matcher {
+                    name = "getView"
+                    paramTypes(
+                        Int::class.java.name,
+                        View::class.java.name,
+                        ViewGroup::class.java.name
+                    )
+                    usingEqStrings(listOf("adapter_row"))
+                }
+            }.single().getMethodInstance(classLoader)
+        }
+    }
+
+    @JvmStatic
+    @Throws(Exception::class)
+    fun loadRefreshConversationMethod(classLoader: ClassLoader): Method {
+        return UnobfuscatorCache.getInstance().getMethod(classLoader) {
+            bridge.findMethod {
+                matcher {
+                    usingStrings("conversation/refresh:")
+                }
             }.single().getMethodInstance(classLoader)
         }
     }
@@ -881,15 +951,15 @@ object Unobfuscator {
 
     @JvmStatic
     @Throws(Exception::class)
-    fun loadStatusItemTimestampMethod(loader: ClassLoader): Method {
-        return UnobfuscatorCache.getInstance().getMethod(loader) {
+    fun loadStatusItemTimestampMethod(loader: ClassLoader): Method? {
+        return UnobfuscatorCache.getInstance().getMethodOrNull(loader) {
             val statusItemClass =
                 loadUnknownStatusPlaybackMethod(loader).parameterTypes.first()
             val isStatusExpired = bridge.findMethod {
                 matcher {
                     addUsingString("StatusInfoStore/isStatusExpired", StringMatchType.Contains)
                 }
-            }.firstOrNull() ?: throw Exception("isStatusExpired method not found")
+            }.firstOrNull() ?: return@getMethodOrNull null
             val candidates = sequenceOf(isStatusExpired) + isStatusExpired.callers.asSequence()
                 .filter { it.paramTypeNames.contains(statusItemClass.name) }
             val getter = candidates.flatMap { it.invokes.asSequence() }.firstOrNull { invoke ->
@@ -897,7 +967,7 @@ object Unobfuscator {
                         invoke.paramCount == 0 &&
                         invoke.returnTypeName == Long::class.javaPrimitiveType!!.name &&
                         invoke.className == statusItemClass.name
-            } ?: throw Exception("StatusItem timestamp method not found")
+            } ?: return@getMethodOrNull null
             getter.getMethodInstance(loader)
         }
     }
@@ -3168,6 +3238,22 @@ object Unobfuscator {
                     runCatching { invoke.getMethodInstance(loader) }.getOrNull()
                         ?.takeIf { it.declaringClass.isInterface }
                 } ?: throw NoSuchMethodException("StatusPlayback carousel item key not found")
+            }
+        }.getOrNull()
+    }
+
+    @JvmStatic
+    fun loadUpdateMissedCallNotificationMethod(classLoader: ClassLoader): Method? {
+        return runCatching {
+            UnobfuscatorCache.getInstance().getMethod(classLoader) {
+                bridge.findMethod {
+                    matcher {
+                        modifiers = Modifier.STATIC
+                        returnType(Void.TYPE)
+                        paramCount = 3
+                        usingStrings("missedcallnotification/update count: ")
+                    }
+                }.singleOrNull()?.getMethodInstance(classLoader)
             }
         }.getOrNull()
     }

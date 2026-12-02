@@ -37,6 +37,7 @@ import java.lang.reflect.Field
 import java.lang.reflect.Method
 import java.lang.reflect.Modifier
 import java.util.Collections
+import java.util.WeakHashMap
 import java.util.concurrent.ConcurrentHashMap
 
 @SuppressLint("StaticFieldLeak")
@@ -72,10 +73,12 @@ object WppCore {
     private var conversationJidField: Field? = null
     private var meManagerPhoneJidField: Field? = null
     private var meManagerInstance: Any? = null
+    private var meManagerPhoneJidGetters: List<Method> = emptyList()
     private var mConversationDelegate: Any? = null
     private var statusToMessageMethod: Method? = null
     private var statusToMessageMapper: Any? = null
     private var currentConversationJid: FMessageWpp.UserJid? = null
+    private val conversationJids = WeakHashMap<Activity, FMessageWpp.UserJid>()
 
 
     @JvmStatic
@@ -136,11 +139,16 @@ object WppCore {
 
             // load me current PhoneJid
             val meManagerClass = Unobfuscator.loadMeManagerClass(loader)
-            meManagerPhoneJidField =
-                ReflectionUtils.getFieldByType(
-                    meManagerClass,
-                    FMessageWpp.UserJid.TYPE_PHONEUSERJID
-                )
+            val phoneJidType = FMessageWpp.UserJid.TYPE_PHONEUSERJID
+            meManagerPhoneJidField = ReflectionUtils.getFieldByType(meManagerClass, phoneJidType)
+            meManagerPhoneJidGetters = meManagerClass.declaredMethods
+                .filter {
+                    it.parameterCount == 0 &&
+                            it.returnType == phoneJidType &&
+                            Modifier.isPublic(it.modifiers) &&
+                            !Modifier.isStatic(it.modifiers)
+                }
+                .onEach { it.isAccessible = true }
             meManagerClass.resolve().constructor { }.hookAll {
                 before {
                     meManagerInstance = instance
@@ -164,11 +172,24 @@ object WppCore {
         }.hookAll {
             before {
                 if (conversationClass.isInstance(instance)) {
-                    val extras = (instance as Activity).intent.extras
-                    val jid = extras?.getString("jid")
+                    val activity = instance as Activity
+                    val jid = activity.intent.extras?.getString("jid")
                     if (jid != null) {
-                        currentConversationJid = FMessageWpp.UserJid(jid)
+                        val userJid = FMessageWpp.UserJid(jid)
+                        conversationJids[activity] = userJid
+                        currentConversationJid = userJid
                     }
+                }
+            }
+        }
+
+        Activity::class.java.resolve().method {
+            name = "onResume"
+            emptyParameters()
+        }.hookAll {
+            before {
+                if (conversationClass.isInstance(instance)) {
+                    conversationJids[instance as Activity]?.let { currentConversationJid = it }
                 }
             }
         }
@@ -178,7 +199,10 @@ object WppCore {
         }.hookAll {
             before {
                 if (conversationClass.isInstance(instance)) {
-                    currentConversationJid = null
+                    val jid = conversationJids.remove(instance as Activity)
+                    if (jid == currentConversationJid || conversationJids.isEmpty()) {
+                        currentConversationJid = null
+                    }
                 }
             }
         }
@@ -721,7 +745,11 @@ object WppCore {
     @JvmStatic
     fun getMyUserJid(): FMessageWpp.UserJid? {
         return try {
-            FMessageWpp.UserJid(meManagerPhoneJidField?.get(meManagerInstance))
+            val meManager = meManagerInstance ?: return null
+            val phoneJid = meManagerPhoneJidGetters.firstNotNullOfOrNull { getter ->
+                runCatching { getter.invoke(meManager) }.getOrNull()
+            } ?: meManagerPhoneJidField?.get(meManager)
+            FMessageWpp.UserJid(phoneJid)
         } catch (e: Exception) {
             YukiLog.log(e)
             null

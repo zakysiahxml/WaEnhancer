@@ -541,14 +541,8 @@ class Others(loader: ClassLoader, preferences: SharedPreferences) : Feature(load
             }
         }
 
-        ConversationItemListener.conversationListeners.add(object :
-            ConversationItemListener.OnConversationItemListener() {
-            override fun onItemBind(
-                fMessage: FMessageWpp,
-                view: ViewGroup,
-                position: Int,
-                convertView: View?
-            ) {
+        ConversationItemListener.addListener(object : ConversationItemListener.OnConversationItemListener {
+            override fun onItemBind(fMessage: FMessageWpp, view: ViewGroup) {
                 val messageId = fMessage.key.messageID
                 val onMultiClickListener = object : OnMultiClickListener(2, 500) {
                     override fun onMultiClick(v: View) {

@@ -495,16 +495,25 @@ class CustomThemeV2(loader: ClassLoader, preferences: SharedPreferences) :
     }
 
     private fun keepSystemBarsRedrawn(window: Window, rootView: View?) {
-        val decor = window.decorView
+        val decor = window.decorView as? ViewGroup ?: return
         decor.viewTreeObserver.addOnPreDrawListener {
+            if (decor.windowVisibility != View.VISIBLE || !decor.isDirty) return@addOnPreDrawListener true
             var clearBar = false
             for (id in SYSTEM_BAR_BACKGROUNDS) {
-                val bar = decor.findViewById<View>(id)
+                val bar = systemBarBackground(decor, id)
                 if (bar != null && bar.isShown) bar.invalidate() else clearBar = true
             }
             if (clearBar && rootView?.isAttachedToWindow == true) rootView.invalidate()
             true
         }
+    }
+
+    private fun systemBarBackground(decor: ViewGroup, id: Int): View? {
+        for (i in 0 until decor.childCount) {
+            val child = decor.getChildAt(i)
+            if (child.id == id) return child
+        }
+        return null
     }
 
     private fun injectWallpaper(view: View?) {

@@ -572,4 +572,11 @@ Saat Anda mengaktifkan bekukan \"terakhir dilihat dan online\", Anda tidak dapat
     <string name="status_expiration_time">Waktu kedaluwarsa status</string>
     <string name="status_expiration_time_sum">Menampilkan di penampil status berapa lama lagi setiap status sebelum kedaluwarsa</string>
     <string name="status_expires_in">kedaluwarsa dalam %1$s</string>
+    <string name="bottom_bar_mode">Mode label bilah bawah</string>
+    <string name="bottom_bar_mode_sum">Pilih cara tampilan label di bilah navigasi bawah.</string>
+    <string name="bottom_bar_mode_default">Bawaan WhatsApp</string>
+    <string name="bottom_bar_mode_auto">Otomatis</string>
+    <string name="bottom_bar_mode_selected">Terpilih</string>
+    <string name="bottom_bar_mode_labeled">Berlabel</string>
+    <string name="bottom_bar_mode_unlabeled">Tanpa label</string>
 </resources>

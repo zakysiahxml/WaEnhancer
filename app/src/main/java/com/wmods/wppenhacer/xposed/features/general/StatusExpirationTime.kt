@@ -4,6 +4,7 @@ import android.content.SharedPreferences
 import android.text.SpannableStringBuilder
 import android.view.View
 import android.widget.TextView
+import androidx.core.view.doOnNextLayout
 import com.wmods.wppenhacer.R
 import com.wmods.wppenhacer.xposed.core.Feature
 import com.wmods.wppenhacer.xposed.core.components.StatusItemWpp
@@ -20,6 +21,7 @@ class StatusExpirationTime(classLoader: ClassLoader, preferences: SharedPreferen
         private val STATUS_LIFETIME_MS = TimeUnit.HOURS.toMillis(24)
         private const val FIELD_EXPIRATION_SUFFIX = "wae_status_expiration_suffix"
         private const val SEPARATOR = " · "
+        private const val LINE_BREAK = "\n"
     }
 
     override fun doHook() {
@@ -29,7 +31,7 @@ class StatusExpirationTime(classLoader: ClassLoader, preferences: SharedPreferen
         val playbackViewClass = Unobfuscator.loadStatusPlaybackViewClass(classLoader)
         val timestampMethod = runCatching {
             Unobfuscator.loadStatusItemTimestampMethod(classLoader)
-        }.onFailure { logDebug("Status timestamp getter not found, using FMessage", it) }
+        }.onFailure { logDebug("Status timestamp getter failed, using FMessage", it) }
             .getOrNull()
 
         val fragmentClass = subtitleMethod.declaringClass
@@ -73,12 +75,41 @@ class StatusExpirationTime(classLoader: ClassLoader, preferences: SharedPreferen
             return
         }
 
-        val suffix = SEPARATOR + Utils.application.getString(
+        val expiration = Utils.application.getString(
             R.string.status_expires_in,
             formatRemaining(remaining)
         )
+        val base = SpannableStringBuilder(text)
+        if (dateView.width > 0 && !dateView.isLayoutRequested) {
+            placeSuffix(dateView, base, expiration)
+        } else {
+            placeSuffix(dateView, base, expiration, fitsOneLine = true)
+            val placed = dateView.text.toString()
+            dateView.doOnNextLayout {
+                if (dateView.text.toString() == placed) placeSuffix(dateView, base, expiration)
+            }
+        }
+    }
+
+    private fun placeSuffix(
+        dateView: TextView,
+        base: CharSequence,
+        expiration: String,
+        fitsOneLine: Boolean? = null
+    ) {
+        val sameLine = SEPARATOR + expiration
+        val available = dateView.width - dateView.compoundPaddingLeft - dateView.compoundPaddingRight
+        val oneLine = fitsOneLine
+            ?: (dateView.paint.measureText(base.toString() + sameLine) <= available)
+        val suffix = if (oneLine) sameLine else LINE_BREAK + expiration
+        if (oneLine) {
+            dateView.maxLines = 1
+        } else {
+            dateView.setSingleLine(false)
+            dateView.maxLines = 2
+        }
         ReflectionUtils.setAdditionalInstanceField(dateView, FIELD_EXPIRATION_SUFFIX, suffix)
-        dateView.text = text.append(suffix)
+        dateView.text = SpannableStringBuilder(base).append(suffix)
     }
 
     private fun formatRemaining(remainingMs: Long): String {

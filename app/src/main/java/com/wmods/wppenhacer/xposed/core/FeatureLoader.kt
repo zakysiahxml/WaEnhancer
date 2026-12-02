@@ -84,7 +84,7 @@ object FeatureLoader : YukiBaseHooker() {
         sourceDir: String,
         versionName: String
     ) {
-        check(Unobfuscator.initWithPath(sourceDir)) { "Unobfuscator not initialized" }
+        check(Unobfuscator.initWithPath(sourceDir, loader)) { "Unobfuscator not initialized" }
         mApp = application
         Utils.appClassLoader = loader
         initializeModuleContext(application)

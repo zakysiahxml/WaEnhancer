@@ -237,14 +237,8 @@ class AntiRevoke(loader: ClassLoader, preferences: SharedPreferences) :
             }
         }
 
-        ConversationItemListener.conversationListeners.add(object :
-            ConversationItemListener.OnConversationItemListener() {
-            override fun onItemBind(
-                fMessage: FMessageWpp,
-                view: ViewGroup,
-                position: Int,
-                convertView: View?
-            ) {
+        ConversationItemListener.addListener(object : ConversationItemListener.OnConversationItemListener {
+            override fun onItemBind(fMessage: FMessageWpp, view: ViewGroup) {
                 val dateTextView = view.findViewById<TextView>(Utils.getID("date", "id"))
                 bindRevokedMessageUI(fMessage, dateTextView, "antirevoke", view)
             }

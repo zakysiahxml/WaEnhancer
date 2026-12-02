@@ -63,14 +63,8 @@ class HideSeenView(loader: ClassLoader, preferences: SharedPreferences) :
             }
         })
 
-        ConversationItemListener.conversationListeners.add(object :
-            ConversationItemListener.OnConversationItemListener() {
-            override fun onItemBind(
-                fMessage: FMessageWpp,
-                view: ViewGroup,
-                position: Int,
-                convertView: View?
-            ) {
+        ConversationItemListener.addListener(object : ConversationItemListener.OnConversationItemListener {
+            override fun onItemBind(fMessage: FMessageWpp, view: ViewGroup) {
                 if (fMessage.key.isFromMe) {
                     clearBubbleView(view)
                     return
@@ -225,7 +219,9 @@ private fun requestRefresh() {
     if (!refreshScheduled.compareAndSet(false, true)) return
     mainHandler.postDelayed({
         refreshScheduled.set(false)
-        ConversationItemListener.notifyDataSetChanged()
+        ConversationItemListener.forEachBoundItem { row, fMessage ->
+            if (fMessage.key.isFromMe) clearBubbleView(row) else updateBubbleView(fMessage, row)
+        }
     }, REFRESH_DEBOUNCE_MS)
 }
 

@@ -73,14 +73,9 @@ class AudioSpeedControl(classLoader: ClassLoader, preferences: SharedPreferences
 
         if (!speedControl) return
 
-        ConversationItemListener.conversationListeners.add(
-            object : ConversationItemListener.OnConversationItemListener() {
-                override fun onItemBind(
-                    fMessage: FMessageWpp,
-                    view: ViewGroup,
-                    position: Int,
-                    convertView: View?
-                ) {
+        ConversationItemListener.addListener(
+            object : ConversationItemListener.OnConversationItemListener {
+                override fun onItemBind(fMessage: FMessageWpp, view: ViewGroup) {
                     try {
                         addSpeedSlider(view)
                     } catch (e: Throwable) {

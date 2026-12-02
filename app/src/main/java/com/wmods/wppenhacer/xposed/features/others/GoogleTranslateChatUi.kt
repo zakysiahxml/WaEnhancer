@@ -125,14 +125,8 @@ internal class GoogleTranslateChatUi(
         }
         installInfoCard(".ContactInfoActivity", "jid.UserJid")
         installInfoCard(".GroupChatInfoActivity", "jid.GroupJid")
-        ConversationItemListener.conversationListeners.add(object :
-            ConversationItemListener.OnConversationItemListener() {
-            override fun onItemBind(
-                fMessage: FMessageWpp,
-                view: ViewGroup,
-                position: Int,
-                convertView: View?
-            ) {
+        ConversationItemListener.addListener(object : ConversationItemListener.OnConversationItemListener {
+            override fun onItemBind(fMessage: FMessageWpp, view: ViewGroup) {
                 bind(fMessage, view)
             }
         })

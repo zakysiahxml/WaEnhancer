@@ -106,6 +106,9 @@ object StatusMediaDownloader {
         val source = Source()
         statusItem.fStatus?.fstatus?.let { scan(it, source, nested = true) }
         if (!source.isComplete) {
+            statusItem.fStatus?.getMediaData()?.let { scan(it, source, nested = false) }
+        }
+        if (!source.isComplete) {
             statusItem.fMessage?.getObject()?.let { scan(it, source, nested = true) }
         }
         return source.takeIf { it.isComplete }

@@ -1075,6 +1075,11 @@ object FeatureCatalog {
             "navigation", "bottom", "bar", "floating", "native"
         )
         add(
+            catalog, context, "bottom_bar_mode", R.string.bottom_bar_mode,
+            R.string.bottom_bar_mode_sum, category, fragment, null,
+            "navigation", "bottom", "bar", "label", "labels"
+        )
+        add(
             catalog, context, "novaconfig", R.string.novaconfig, R.string.novaconfig_sum,
             category, fragment, null, "settings", "style", "profile"
         )

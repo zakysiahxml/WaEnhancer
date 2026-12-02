@@ -27,6 +27,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import com.wmods.wppenhacer.App
 import com.wmods.wppenhacer.xposed.core.FeatureLoader
+import com.wmods.wppenhacer.xposed.core.WppCore
 import com.wmods.wppenhacer.xposed.core.WppCore.getClientBridge
 import com.wmods.wppenhacer.xposed.core.WppCore.getContactName
 import com.wmods.wppenhacer.xposed.core.components.FMessageWpp.UserJid
@@ -170,7 +171,7 @@ object Utils {
             return copyFile(FileInputStream(srcFile), destFolder, name, onSaved)
         } catch (e: Exception) {
             YukiLog.log(e)
-            return e.message
+            return e.toString()
         }
     }
 
@@ -208,7 +209,7 @@ object Utils {
             }
         } catch (e: Exception) {
             YukiLog.log(e)
-            return e.message
+            return e.toString()
         }
     }
 
@@ -359,14 +360,20 @@ object Utils {
     }
 
     fun getMyNumber(): String {
-        val dataDir = getAccountDataDir()
+        val prefs = WppCore.getMainPrefs()
+        prefs.getString("registration_jid", null)
+            ?.substringBefore('@')
+            ?.takeIf { it.isNotBlank() }
+            ?.let { return it }
+        val cc = prefs.getString("cc", null).orEmpty()
+        val ph = prefs.getString("ph", null).orEmpty()
+        if (cc.isNotEmpty() && ph.isNotEmpty()) return cc + ph
         return CDSharedPreferences(
             File(
-                dataDir,
-                "shared_prefs/${FeatureLoader.mApp!!.packageName}_preferences_light.xml"
+                getAccountDataDir(),
+                "shared_prefs/${FeatureLoader.mApp!!.packageName}_preferences.xml"
             )
-        )
-            .getString("ph", "")!!
+        ).getString("my_number", "") ?: ""
     }
 
 

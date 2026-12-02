@@ -9,13 +9,17 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
+import android.view.ViewTreeObserver
 import android.widget.FrameLayout
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import com.wmods.wppenhacer.xposed.core.Feature
 import com.wmods.wppenhacer.xposed.core.ViewHookDispatcher
 import com.wmods.wppenhacer.xposed.utils.Utils
 import java.util.WeakHashMap
+import kotlin.math.abs
+import kotlin.math.min
 
 class FloatingBottomBar(loader: ClassLoader, preferences: SharedPreferences) :
     Feature(loader, preferences) {
@@ -35,13 +39,15 @@ class FloatingBottomBar(loader: ClassLoader, preferences: SharedPreferences) :
     private val setupAttempts = WeakHashMap<ViewGroup, Int>()
     private val baseBottomPadding = WeakHashMap<ViewGroup, Int>()
     private val paddingGuarded = WeakHashMap<ViewGroup, Boolean>()
+    private val fabLiftListeners = WeakHashMap<View, ViewTreeObserver.OnPreDrawListener>()
+    private var fabIds: Set<Int> = emptySet()
 
     override fun doHook() {
         if (!xprefs.getBoolean("floating_bottom_bar", false)) return
 
         val bottomNavId = Utils.getID("bottom_nav", "id")
         if (bottomNavId <= 0) return
-        val fabIds = FAB_RESOURCE_NAMES.mapNotNull { name ->
+        fabIds = FAB_RESOURCE_NAMES.mapNotNull { name ->
             Utils.getID(name, "id").takeIf { id -> id > 0 }
         }.toSet()
 
@@ -52,11 +58,15 @@ class FloatingBottomBar(loader: ClassLoader, preferences: SharedPreferences) :
                 return@onAttachedToWindow
             }
             if (view.id in fabIds) {
-                view.post { positionFabAboveCurrentBar(view, bottomNavId) }
+                view.post { trackFab(view) }
             }
         }
 
         ViewHookDispatcher.onDetachedFromWindow(this) { view ->
+            if (view.id in fabIds) {
+                untrackFab(view)
+                return@onDetachedFromWindow
+            }
             if (view.id != bottomNavId) return@onDetachedFromWindow
             val bar = view as? ViewGroup ?: return@onDetachedFromWindow
             setupAttempts.remove(bar)
@@ -109,7 +119,7 @@ class FloatingBottomBar(loader: ClassLoader, preferences: SharedPreferences) :
             if (container.parent === rootView) {
                 updateOverlayLayout(rootView, container, bar)
                 applyTransparentShadowStyle(container, bar)
-                positionFabsAboveBar(rootView, container)
+                trackFabs(rootView)
                 return true
             }
 
@@ -125,7 +135,7 @@ class FloatingBottomBar(loader: ClassLoader, preferences: SharedPreferences) :
             rootView.addView(container, rootParams)
 
             applyTransparentShadowStyle(container, bar)
-            positionFabsAboveBar(rootView, container)
+            trackFabs(rootView)
 
             logDebug("FloatingBottomBar applied as overlay")
             return true
@@ -212,15 +222,13 @@ class FloatingBottomBar(loader: ClassLoader, preferences: SharedPreferences) :
 
         val background = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
-            cornerRadii = floatArrayOf(
-                radius, radius, radius, radius,
-                radius, radius, radius, radius
-            )
+            cornerRadius = radius
             setColor(transparentColor)
             setStroke(Utils.dipToPixels(1.5f), strokeColor)
         }
         bar.background = background
         bar.outlineProvider = ViewOutlineProvider.BACKGROUND
+        bar.clipToOutline = true
         bar.elevation = Utils.dipToPixels(ELEVATION_DP).toFloat()
 
         val sideMargin = Utils.dipToPixels(SIDE_MARGIN_DP)
@@ -269,40 +277,52 @@ class FloatingBottomBar(loader: ClassLoader, preferences: SharedPreferences) :
         }
     }
 
-    private fun positionFabsAboveBar(rootView: ViewGroup, container: ViewGroup) {
-        val barHeight = container.height
-        if (barHeight <= 0) {
-            container.postDelayed({ positionFabsAboveBar(rootView, container) }, 100L)
-            return
-        }
-
-        val offset = -(barHeight + Utils.dipToPixels(FAB_GAP_DP)).toFloat()
-        for (name in FAB_RESOURCE_NAMES) {
-            val id = Utils.getID(name, "id")
-            if (id <= 0) continue
-            rootView.findViewById<View>(id)?.let { fab ->
-                fab.translationY = offset
-                bringToFrontIfNeeded(fab)
-            }
+    private fun trackFabs(rootView: ViewGroup) {
+        for (id in fabIds) {
+            rootView.findViewById<View>(id)?.let { trackFab(it) }
         }
     }
 
-    private fun positionFabAboveCurrentBar(fab: View, bottomNavId: Int) {
-        val bottomNav = fab.rootView.findViewById<View>(bottomNavId) ?: return
-        val container = bottomNav.parent as? ViewGroup ?: return
-        if (container.parent !is FrameLayout) return
-        positionFab(fab, container)
-    }
-
-    private fun positionFab(fab: View, container: ViewGroup) {
-        val barHeight = container.height
-        if (barHeight <= 0) {
-            container.postDelayed({ positionFab(fab, container) }, 100L)
-            return
+    private fun trackFab(fab: View) {
+        if (!fab.isAttachedToWindow) return
+        untrackFab(fab)
+        val listener = ViewTreeObserver.OnPreDrawListener {
+            liftFabAboveBar(fab)
+            true
         }
-
-        fab.translationY = -(barHeight + Utils.dipToPixels(FAB_GAP_DP)).toFloat()
+        fab.viewTreeObserver.addOnPreDrawListener(listener)
+        fabLiftListeners[fab] = listener
+        liftFabAboveBar(fab)
         bringToFrontIfNeeded(fab)
+    }
+
+    private fun untrackFab(fab: View) {
+        val listener = fabLiftListeners.remove(fab) ?: return
+        val observer = fab.viewTreeObserver
+        if (observer.isAlive) observer.removeOnPreDrawListener(listener)
+    }
+
+    private fun liftFabAboveBar(fab: View) {
+        if (!fab.isAttachedToWindow) return
+        val bar = processedBars.keys.firstOrNull {
+            it.isAttachedToWindow && it.isShown && it.rootView === fab.rootView
+        } ?: return
+        val barLocation = IntArray(2)
+        bar.getLocationOnScreen(barLocation)
+        val limit = barLocation[1] - Utils.dipToPixels(FAB_GAP_DP).toFloat()
+        val stack = (fab.parent as? ViewGroup)?.let { parent ->
+            (0 until parent.childCount).map(parent::getChildAt).filter {
+                it.id in fabIds && it.isVisible
+            }
+        }.orEmpty().ifEmpty { listOf(fab) }
+        val target = min(0f, stack.minOf { limit - layoutBottomOnScreen(it) })
+        if (abs(fab.translationY - target) > 0.5f) fab.translationY = target
+    }
+
+    private fun layoutBottomOnScreen(view: View): Float {
+        val location = IntArray(2)
+        view.getLocationOnScreen(location)
+        return location[1] - view.translationY + view.height
     }
 
     private fun bringToFrontIfNeeded(view: View) {

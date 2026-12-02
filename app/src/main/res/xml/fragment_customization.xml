@@ -219,6 +219,14 @@
             app:showSeekBarValue="true"
             app:title="@string/floating_bottom_bar_radius" />
 
+        <ListPreference
+            app:defaultValue="default"
+            app:entries="@array/bottom_bar_mode_entries"
+            app:entryValues="@array/bottom_bar_mode_values"
+            app:key="bottom_bar_mode"
+            app:summary="%s"
+            app:title="@string/bottom_bar_mode" />
+
         <rikka.material.preference.MaterialSwitchPreference
             app:key="native_floating_navigation"
             app:summary="@string/native_floating_navigation_sum"

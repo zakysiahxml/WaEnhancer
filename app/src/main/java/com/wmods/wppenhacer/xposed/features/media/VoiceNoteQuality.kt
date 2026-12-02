@@ -90,7 +90,7 @@ class VoiceNoteQuality(classLoader: ClassLoader, preferences: SharedPreferences)
         private const val NON_SPEECH_BITRATE_BPS = 64000
         private const val MAX_BANDWIDTH = 1105
         private const val COMPLEXITY = 10
-        private const val ENABLE_DTX = true
+        private const val ENABLE_DTX = false
         private const val NOISE_DEFAULT = "default"
         private const val NOISE_OFF = "off"
     }

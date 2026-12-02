@@ -6,10 +6,11 @@ import android.content.SharedPreferences
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.core.widget.NestedScrollView
+import com.google.android.material.R as MaterialR
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
@@ -36,10 +37,7 @@ class CopySelectionMessage(classLoader: ClassLoader, xprefs: SharedPreferences) 
             ContextMenuActionProvider.ContextMenuAction(
                 title = Utils.getString(R.string.copy_selection_action)
             ) {
-                val view = ConversationItemListener.listItems.entries.firstOrNull {
-                    it.value.messageId == wpp.key.messageID &&
-                            ConversationItemListener.isViewBoundToMessage(it.key, wpp.key.messageID)
-                }?.key
+                val view = ConversationItemListener.findBoundView(wpp.key)
                 val textView = view?.findViewById<TextView>(Utils.getID("message_text", "id"))
                 showSelectionDialog(activity, textView?.text ?: messageText)
             }
@@ -56,7 +54,7 @@ class CopySelectionMessage(classLoader: ClassLoader, xprefs: SharedPreferences) 
         val textInputLayout = TextInputLayout(
             ctx,
             null,
-            com.google.android.material.R.attr.textInputOutlinedStyle
+            MaterialR.attr.textInputOutlinedStyle
         ).apply {
             isCounterEnabled = true
             hint = Utils.getString(R.string.message)
@@ -69,19 +67,21 @@ class CopySelectionMessage(classLoader: ClassLoader, xprefs: SharedPreferences) 
             gravity = Gravity.TOP
             setLineSpacing(0f, 1.4f)
             isVerticalScrollBarEnabled = true
+            scrollBarStyle = View.SCROLLBARS_INSIDE_INSET
+            showSoftInputOnFocus = false
+            setTextIsSelectable(true)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
             )
-            setSelection(0)
+            setOnTouchListener { view, event ->
+                val holding = event.actionMasked != MotionEvent.ACTION_UP &&
+                        event.actionMasked != MotionEvent.ACTION_CANCEL
+                view.parent?.requestDisallowInterceptTouchEvent(holding)
+                false
+            }
         }
         textInputLayout.addView(editText)
-
-        val scrollView = NestedScrollView(ctx).apply {
-            isVerticalScrollBarEnabled = true
-            scrollBarStyle = View.SCROLLBARS_INSIDE_INSET
-            addView(textInputLayout)
-        }
 
         val textColor = DesignUtils.getPrimaryTextColor()
         val outlineColor = Color.argb(
@@ -92,7 +92,7 @@ class CopySelectionMessage(classLoader: ClassLoader, xprefs: SharedPreferences) 
         )
 
         val closeButton = MaterialButton(
-            ctx, null, com.google.android.material.R.attr.materialButtonOutlinedStyle
+            ctx, null, MaterialR.attr.materialButtonOutlinedStyle
         ).apply {
             text = Utils.getString(R.string.close)
             setTextColor(textColor)
@@ -110,7 +110,7 @@ class CopySelectionMessage(classLoader: ClassLoader, xprefs: SharedPreferences) 
         val container = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(16.dp(), 8.dp(), 16.dp(), 16.dp())
-            addView(scrollView)
+            addView(textInputLayout)
             addView(closeButton)
         }
 

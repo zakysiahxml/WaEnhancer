@@ -289,6 +289,30 @@ class UnobfuscatorCache private constructor(private val mApplication: Applicatio
         }
     }
 
+    private fun <T : Any> resolveOrNull(
+        key: String,
+        loader: ClassLoader,
+        functionCall: FunctionCall<T>,
+        codec: CacheCodec<T>
+    ): T? {
+        synchronized(keyLocks.computeIfAbsent(key) { Any() }) {
+            val cached = cacheStore.getString(NAMESPACE_HOOKS, key, null)
+            if (cached == NULL_SENTINEL) return null
+            readCached(key, loader, codec)?.let { return it }
+            try {
+                val result = functionCall.call()
+                cacheStore.putString(
+                    NAMESPACE_HOOKS,
+                    key,
+                    result?.let { codec.serialize(it) } ?: NULL_SENTINEL
+                )
+                return result
+            } catch (e: Exception) {
+                throw Exception("Error resolving $key: ${e.message}", e)
+            }
+        }
+    }
+
     private fun <T : Any> readCached(key: String, loader: ClassLoader, codec: CacheCodec<T>): T? {
         val cached = cacheStore.getString(NAMESPACE_HOOKS, key, null) ?: return null
         return try {
@@ -307,6 +331,9 @@ class UnobfuscatorCache private constructor(private val mApplication: Applicatio
         resolve(getKeyName(), loader, functionCall, METHOD_CODEC) {
             NoSuchMethodException("Method is null")
         }
+
+    fun getMethodOrNull(loader: ClassLoader, functionCall: FunctionCall<Method>): Method? =
+        resolveOrNull(getKeyName(), loader, functionCall, METHOD_CODEC)
 
     fun getMethods(loader: ClassLoader, functionCall: FunctionCall<Array<Method>>): Array<Method> =
         resolve(getKeyName(), loader, functionCall, METHODS_CODEC) {

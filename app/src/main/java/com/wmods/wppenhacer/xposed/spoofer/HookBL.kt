@@ -84,11 +84,25 @@ object HookBL {
         return KeyPair(publicKey, private)
     }
 
+    private val PEM_BLOCK =
+        Regex("-----BEGIN ([A-Z0-9 ]+)-----(.*?)-----END \\1-----", RegexOption.DOT_MATCHES_ALL)
+
+    private fun normalizePem(text: String, defaultType: String): String {
+        val match = PEM_BLOCK.find(text)
+        val type = match?.groupValues?.get(1)?.trim() ?: defaultType
+        val body = (match?.groupValues?.get(2) ?: text).filterNot { it.isWhitespace() }
+        return buildString {
+            append("-----BEGIN ").append(type).append("-----\n")
+            body.chunked(64).forEach { append(it).append('\n') }
+            append("-----END ").append(type).append("-----\n")
+        }
+    }
+
     @Throws(Throwable::class)
     private fun parseCert(cert: String): Certificate {
         val pemObject = PemReader(StringReader(cert)).use { reader ->
             reader.readPemObject()
-        }
+        } ?: throw IllegalArgumentException("Keybox certificate is not a valid PEM block")
         val holder = X509CertificateHolder(pemObject.content)
         return JcaX509CertificateConverter().getCertificate(holder)
     }
@@ -356,7 +370,7 @@ object HookBL {
             val privateKeyNodes = keyElement.getElementsByTagName("PrivateKey")
             if (privateKeyNodes.length > 0) {
                 val privateKeyContent =
-                    privateKeyNodes.item(0).textContent.replace(Regex(" {2,}"), "")
+                    normalizePem(privateKeyNodes.item(0).textContent, "PRIVATE KEY")
 
                 val certChainNodes = keyElement.getElementsByTagName("CertificateChain")
                 if (certChainNodes.length > 0) {
@@ -367,7 +381,7 @@ object HookBL {
                         certs_EC.clear()
                         for (j in 0 until certificateNodes.length) {
                             val certContent =
-                                certificateNodes.item(j).textContent.replace(Regex(" {2,}"), "")
+                                normalizePem(certificateNodes.item(j).textContent, "CERTIFICATE")
                             certs_EC.add(parseCert(certContent))
                         }
                         keyPair_EC = parseKeyPair(privateKeyContent).withPublicKeyFrom(certs_EC)
@@ -375,7 +389,7 @@ object HookBL {
                         certs_RSA.clear()
                         for (j in 0 until certificateNodes.length) {
                             val certContent =
-                                certificateNodes.item(j).textContent.replace(Regex(" {2,}"), "")
+                                normalizePem(certificateNodes.item(j).textContent, "CERTIFICATE")
                             certs_RSA.add(parseCert(certContent))
                         }
                         keyPair_RSA = parseKeyPair(privateKeyContent).withPublicKeyFrom(certs_RSA)

@@ -566,6 +566,13 @@
     <string name="floating_bottom_bar_sum">Attiva la barra di navigazione inferiore flottante in stile iOS</string>
     <string name="floating_bottom_bar_radius">Raggio degli angoli della barra inferiore</string>
     <string name="floating_bottom_bar_radius_sum">Regola il raggio degli angoli della barra inferiore flottante</string>
+    <string name="bottom_bar_mode">Modalità etichetta barra inferiore</string>
+    <string name="bottom_bar_mode_sum">Scegli come visualizzare le etichette nella barra di navigazione inferiore</string>
+    <string name="bottom_bar_mode_default">Predefinito di WhatsApp</string>
+    <string name="bottom_bar_mode_auto">Auto</string>
+    <string name="bottom_bar_mode_selected">Selezionato</string>
+    <string name="bottom_bar_mode_labeled">Etichettato</string>
+    <string name="bottom_bar_mode_unlabeled">Senza etichetta</string>
     <string name="disable_swipe_up_in_group">Disattiva lo scorrimento verso l’alto nei gruppi</string>
     <string name="disable_swipe_up_in_group_sum">Disattiva il gesto di scorrimento verso l’alto nelle chat di gruppo</string>
     <string name="force_disable_emojis">Forza la disattivazione delle emoji</string>

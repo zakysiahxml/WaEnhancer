@@ -21,11 +21,7 @@ class PropsHook(classLoader: ClassLoader, preferences: SharedPreferences) :
             }
             .getOrNull()
 
-        if (resolver != null) {
-            hookProps(resolver)
-            return
-        }
-
+        resolver?.let { hookProps(it) }
         hookProps(Unobfuscator.loadPropsBooleanMethod(classLoader))
         hookProps(Unobfuscator.loadPropsIntegerMethod(classLoader))
     }

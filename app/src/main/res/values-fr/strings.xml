@@ -569,4 +569,11 @@
     <string name="status_expiration_time">Délai d\'expiration du statut</string>
     <string name="status_expiration_time_sum">Affiche dans le lecteur de statuts le temps restant avant l\'expiration de chaque statut</string>
     <string name="status_expires_in">expire dans %1$s</string>
+    <string name="bottom_bar_mode">Mode d\'étiquetage de la barre inférieure</string>
+    <string name="bottom_bar_mode_sum">Choisissez comment les étiquettes sont affichées dans la barre de navigation inférieure.</string>
+    <string name="bottom_bar_mode_default">Par défaut de WhatsApp</string>
+    <string name="bottom_bar_mode_auto">Automatique</string>
+    <string name="bottom_bar_mode_selected">Sélectionné</string>
+    <string name="bottom_bar_mode_labeled">Étiqueté</string>
+    <string name="bottom_bar_mode_unlabeled">Sans étiquette</string>
 </resources>

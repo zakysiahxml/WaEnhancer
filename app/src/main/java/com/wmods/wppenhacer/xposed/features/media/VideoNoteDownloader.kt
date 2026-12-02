@@ -25,14 +25,9 @@ class VideoNoteDownloader(classLoader: ClassLoader, preferences: SharedPreferenc
     override fun doHook() {
         if (!xprefs.getBoolean("downloadvideonote", false)) return
 
-        ConversationItemListener.conversationListeners.add(
-            object : ConversationItemListener.OnConversationItemListener() {
-                override fun onItemBind(
-                    fMessage: FMessageWpp,
-                    view: ViewGroup,
-                    position: Int,
-                    convertView: View?
-                ) {
+        ConversationItemListener.addListener(
+            object : ConversationItemListener.OnConversationItemListener {
+                override fun onItemBind(fMessage: FMessageWpp, view: ViewGroup) {
                     bindDownloadButton(fMessage, view)
                 }
             }

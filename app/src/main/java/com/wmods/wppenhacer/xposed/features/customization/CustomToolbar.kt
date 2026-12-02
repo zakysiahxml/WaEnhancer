@@ -36,6 +36,7 @@ private const val MULTI_CLICK_COUNT = 5
 private const val MULTI_CLICK_INTERVAL = 700
 private const val TITLE_TEXT_SIZE = 20f
 private const val SUBTITLE_TEXT_SIZE = 12f
+private const val SUBTITLE_MARQUEE_REPEATS = 3
 
 private var onMenuItemSelected: Method? = null
 
@@ -231,7 +232,7 @@ class CustomToolbar(loader: ClassLoader, preferences: SharedPreferences) :
             mSubtitle.text = bio
             mSubtitle.textSize = SUBTITLE_TEXT_SIZE
             mSubtitle.setTextColor(DesignUtils.getPrimaryTextColor())
-            mSubtitle.marqueeRepeatLimit = -1
+            mSubtitle.marqueeRepeatLimit = SUBTITLE_MARQUEE_REPEATS
             mSubtitle.ellipsize = TextUtils.TruncateAt.MARQUEE
             mSubtitle.isSingleLine = true
             mSubtitle.isSelected = true

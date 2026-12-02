@@ -566,4 +566,11 @@
     <string name="status_expiration_time">动态过期时间</string>
     <string name="status_expiration_time_sum">在动态查看器中显示每条动态距离过期还剩多长时间</string>
     <string name="status_expires_in">%1$s后过期</string>
+    <string name="bottom_bar_mode">底部栏标签模式</string>
+    <string name="bottom_bar_mode_sum">选择底部导航栏中标签的显示方式</string>
+    <string name="bottom_bar_mode_default">WhatsApp 默认</string>
+    <string name="bottom_bar_mode_auto">自动</string>
+    <string name="bottom_bar_mode_selected">仅选中项</string>
+    <string name="bottom_bar_mode_labeled">显示标签</string>
+    <string name="bottom_bar_mode_unlabeled">不显示标签</string>
 </resources>

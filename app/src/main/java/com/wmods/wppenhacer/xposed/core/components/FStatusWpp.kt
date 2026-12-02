@@ -10,6 +10,7 @@ import com.wmods.wppenhacer.xposed.utils.YukiLog
 import java.io.File
 import java.lang.reflect.Field
 import java.lang.reflect.Method
+import java.lang.reflect.Modifier
 
 class FStatusWpp(val fstatus: Any?) {
 
@@ -47,7 +48,9 @@ class FStatusWpp(val fstatus: Any?) {
                     mStatusStore = methodGetStatusByKey.declaringClass.declaredConstructors.first()
                         .newInstance()
                 }
-                return FStatusWpp(methodGetStatusByKey.invoke(mStatusStore, fStatusKey.thisObject))
+                val fStatus = methodGetStatusByKey.invoke(mStatusStore, fStatusKey.thisObject)
+                    ?: return null
+                return FStatusWpp(fStatus)
             } catch (e: Exception) {
                 YukiLog.log(e)
             }
@@ -82,35 +85,45 @@ class FStatusWpp(val fstatus: Any?) {
         }
     }
 
-    private val mediaFileAccessor: Pair<Field, Method>? by lazy {
-        classFMediaStatus.declaredFields.firstNotNullOfOrNull { field ->
-            field.isAccessible = true
-
-            val method = field.type.declaredMethods.firstOrNull {
-                it.returnType == File::class.java
+    private val mediaFileAccessor: Pair<(Any) -> Any?, Method>? by lazy {
+        val fromField = classFMediaStatus.declaredFields.firstNotNullOfOrNull { field ->
+            findFileMethod(field.type)?.let { method ->
+                field.isAccessible = true
+                Pair<(Any) -> Any?, Method>({ field.get(it) }, method)
             }
-
-            if (method != null) {
-                method.isAccessible = true
-                Pair(field, method)
-            } else {
-                null
+        }
+        fromField ?: classFMediaStatus.declaredMethods.firstNotNullOfOrNull { getter ->
+            if (getter.parameterCount != 0 || Modifier.isStatic(getter.modifiers)) {
+                return@firstNotNullOfOrNull null
+            }
+            findFileMethod(getter.returnType)?.let { method ->
+                getter.isAccessible = true
+                Pair<(Any) -> Any?, Method>({ getter.invoke(it) }, method)
             }
         }
     }
 
-    fun getMediaFile(): File? {
-        if (!isMediaFile) return null
+    private fun findFileMethod(type: Class<*>): Method? {
+        if (type.isPrimitive || type.isArray) return null
+        return type.declaredMethods.firstOrNull {
+            it.returnType == File::class.java && it.parameterCount == 0 &&
+                    !Modifier.isStatic(it.modifiers)
+        }?.apply { isAccessible = true }
+    }
 
-        val (field, method) = mediaFileAccessor ?: run {
+    fun getMediaData(): Any? {
+        if (!isMediaFile) return null
+        val (mediaData, _) = mediaFileAccessor ?: run {
             YukiLog.log("Media file accessor not found for FStatus class: ${classFMediaStatus.name}")
             return null
         }
+        return runCatching { mediaData(fstatus!!) }.getOrNull()
+    }
 
-        val item = field.get(fstatus) ?: return null
-        return runCatching {
-            method.invoke(item) as? File
-        }.getOrNull()
+    fun getMediaFile(): File? {
+        val item = getMediaData() ?: return null
+        val method = mediaFileAccessor?.second ?: return null
+        return runCatching { method.invoke(item) as? File }.getOrNull()
     }
 
     override fun toString(): String {
