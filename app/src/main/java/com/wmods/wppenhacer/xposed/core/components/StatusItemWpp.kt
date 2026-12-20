@@ -31,6 +31,8 @@ class StatusItemWpp private constructor(
         @JvmStatic
         fun from(obj: Any?): StatusItemWpp? {
             if (obj == null) return null
+            if (FStatusWpp.TYPE.isInstance(obj)) return StatusItemWpp(FStatusWpp(obj), null)
+            if (FMessageWpp.TYPE.isInstance(obj)) return StatusItemWpp(null, FMessageWpp(obj))
             val fMsgField = ReflectionUtils.findFieldUsingFilterIfExists(obj.javaClass) { f ->
                 FMessageWpp.TYPE.isAssignableFrom(f.type)
             }

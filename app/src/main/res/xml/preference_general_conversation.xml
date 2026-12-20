@@ -16,10 +16,25 @@
             app:summary="@string/toast_on_delete_sum"
             app:title="@string/toast_on_delete" />
 
+        <MultiSelectListPreference
+            app:defaultValue="@array/toastdeleted_sources_values"
+            app:dependency="toastdeleted"
+            app:entries="@array/toastdeleted_sources_entries"
+            app:entryValues="@array/toastdeleted_sources_values"
+            app:key="toastdeleted_sources"
+            app:summary="@string/toastdeleted_sources_sum"
+            app:title="@string/toastdeleted_sources" />
+
         <rikka.material.preference.MaterialSwitchPreference
             app:key="toast_viewed_message"
             app:summary="@string/toast_on_viewed_message_sum"
             app:title="@string/toast_on_viewed_message" />
+
+        <rikka.material.preference.MaterialSwitchPreference
+            app:defaultValue="true"
+            app:key="tick_receipt_info"
+            app:summary="@string/tick_receipt_info_sum"
+            app:title="@string/tick_receipt_info" />
 
         <ListPreference
             app:entries="@array/antirevoke_entries"
@@ -136,8 +151,10 @@
             app:summary="@string/show_contact_added_status_sum"
             app:title="@string/show_contact_added_status" />
 
-        <rikka.material.preference.MaterialSwitchPreference
-            app:key="jump_first_message"
+        <ListPreference
+            app:entries="@array/jump_first_message_mode_entries"
+            app:entryValues="@array/jump_first_message_mode_values"
+            app:key="jump_first_message_mode"
             app:summary="@string/jump_first_message_sum"
             app:title="@string/jump_first_message" />
 

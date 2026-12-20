@@ -576,4 +576,21 @@
     <string name="bottom_bar_mode_selected">Ausgewählt</string>
     <string name="bottom_bar_mode_labeled">Beschriftet</string>
     <string name="bottom_bar_mode_unlabeled">Unbeschriftet</string>
+    <string name="jump_first_message_scroll_button">Über der Schaltfläche „Nach unten scrollen“</string>
+    <string name="hide_launcher_icon">WAE-Symbol ausblenden</string>
+    <string name="hide_launcher_icon_sum">WAE-App-Symbol aus dem Launcher ausblenden</string>
+    <string name="hide_launcher_icon_dialog_title">Symbol ausblenden</string>
+    <string name="hide_launcher_icon_dialog_msg">Wenn Sie das App-Symbol ausblenden, können Sie es nur über das WhatsApp-Einstellungsmenü oder den LSPosed/Vector-Manager öffnen.\n\nDie WhatsApp-Menüverknüpfung wurde automatisch aktiviert.</string>
+    <string name="toastdeleted_sources">Hinweis anzeigen für</string>
+    <string name="toastdeleted_sources_sum">Wähle, für welche Chats der Hinweis zu gelöschten Nachrichten angezeigt wird</string>
+    <string name="private_chats">Einzelchats</string>
+    <string name="tick_receipt_info">Anklickbare Haken</string>
+    <string name="tick_receipt_info_sum">Tippe auf die Haken einer gesendeten Nachricht, um zu sehen, wann sie zugestellt und gelesen wurde</string>
+    <string name="receipt_delivered">Zugestellt: %s</string>
+    <string name="receipt_read">Gelesen: %s</string>
+    <string name="receipt_played">Abgespielt: %s</string>
+    <string name="receipt_not_available">Noch keine Zustellinformationen</string>
+    <string name="receipt_time_ago">vor %s</string>
+    <string name="download_cover_photo_question">Titelbild herunterladen?</string>
+    <string name="cover_photo_original_unavailable">Original nicht verfügbar, das angezeigte Bild wird gespeichert</string>
 </resources>

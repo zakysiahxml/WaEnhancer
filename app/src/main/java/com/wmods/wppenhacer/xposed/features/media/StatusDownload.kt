@@ -88,7 +88,7 @@ class StatusDownload(loader: ClassLoader, preferences: SharedPreferences) :
             val messageText = fMessage?.messageStr
             Utils.executor.execute {
                 try {
-                    val file = statusItem.getMediaFile()
+                    val file = resolveFile(statusItem)?.let { shareableFile(it) }
                     if (file == null) {
                         Utils.showToast(
                             Utils.getString(R.string.download_not_available),
@@ -113,6 +113,7 @@ class StatusDownload(loader: ClassLoader, preferences: SharedPreferences) :
                         intent.putExtra("android.intent.extra.TEXT", messageText)
                         WppCore.getCurrentActivity()?.startActivity(intent)
                     }
+                } catch (_: CancellationException) {
                 } catch (e: Throwable) {
                     Utils.showToast(e.message, Toast.LENGTH_SHORT)
                 }
@@ -121,6 +122,19 @@ class StatusDownload(loader: ClassLoader, preferences: SharedPreferences) :
         } catch (e: Throwable) {
             Utils.showToast(e.message, Toast.LENGTH_SHORT)
         }
+    }
+
+    private fun shareableFile(file: File): File {
+        if (!StatusMediaDownloader.isTemporary(file)) return file
+        val dir = File(WppCore.getRootWhatsAppDir(), SHARE_DIR_NAME).apply { mkdirs() }
+        val limit = System.currentTimeMillis() - SHARE_FILE_MAX_AGE_MS
+        dir.listFiles()?.filter { it.lastModified() < limit }?.forEach { it.delete() }
+        val target = File(dir, file.name)
+        if (!file.renameTo(target)) {
+            file.copyTo(target, overwrite = true)
+            file.delete()
+        }
+        return target
     }
 
     private fun resolveFile(statusItem: StatusItemWpp): File? {
@@ -201,5 +215,10 @@ class StatusDownload(loader: ClassLoader, preferences: SharedPreferences) :
         }
 
         return Utils.getDestination(folderPath)
+    }
+
+    companion object {
+        private const val SHARE_DIR_NAME = "wae_status_shares"
+        private const val SHARE_FILE_MAX_AGE_MS = 60 * 60 * 1000L
     }
 }

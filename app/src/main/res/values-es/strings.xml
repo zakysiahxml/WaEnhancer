@@ -576,4 +576,21 @@
     <string name="bottom_bar_mode_selected">Seleccionado</string>
     <string name="bottom_bar_mode_labeled">Etiquetado</string>
     <string name="bottom_bar_mode_unlabeled">Sin etiquetar</string>
+    <string name="jump_first_message_scroll_button">Encima del botón de desplazarse al final</string>
+    <string name="hide_launcher_icon">Ocultar icono de WAE</string>
+    <string name="hide_launcher_icon_sum">Ocultar el icono de la aplicación WAE del lanzador</string>
+    <string name="hide_launcher_icon_dialog_title">Ocultar icono</string>
+    <string name="hide_launcher_icon_dialog_msg">Si ocultas el icono de la aplicación, solo podrás abrirla desde el menú de ajustes de WhatsApp o desde el gestor LSPosed/Vector.\n\nEl acceso directo al menú de WhatsApp se ha activado automáticamente.</string>
+    <string name="toastdeleted_sources">Mostrar el aviso para</string>
+    <string name="toastdeleted_sources_sum">Elige en qué chats se muestra el aviso de mensaje eliminado</string>
+    <string name="private_chats">Chats privados</string>
+    <string name="tick_receipt_info">Ticks pulsables</string>
+    <string name="tick_receipt_info_sum">Toca los ticks de un mensaje enviado para ver cuándo se entregó y se leyó</string>
+    <string name="receipt_delivered">Entregado: %s</string>
+    <string name="receipt_read">Leído: %s</string>
+    <string name="receipt_played">Reproducido: %s</string>
+    <string name="receipt_not_available">Aún no hay información de entrega</string>
+    <string name="receipt_time_ago">hace %s</string>
+    <string name="download_cover_photo_question">¿Descargar la foto de portada?</string>
+    <string name="cover_photo_original_unavailable">Original no disponible, se guarda la imagen mostrada</string>
 </resources>

@@ -41,7 +41,7 @@ class ShowOnline(loader: ClassLoader, preferences: SharedPreferences) :
     private var sendPresenceMethod: Method? = null
     private var tcTokenMethod: Method? = null
     private var getStatusUser: Method? = null
-    private var fieldTokenDBInstance: Field? = null
+    private var tokenStorePath: List<Field>? = null
     private var tokenClass: Class<*>? = null
 
     private data class CachedStatus(val status: String?, val expiresAt: Long)
@@ -51,6 +51,18 @@ class ShowOnline(loader: ClassLoader, preferences: SharedPreferences) :
     private val statusCache = LruCache<String, CachedStatus>(128)
     private val onlineStatusLabel by lazy {
         UnobfuscatorCache.getInstance().getString("online")
+    }
+
+    private fun findTokenStorePath(presenceClass: Class<*>, storeClass: Class<*>): List<Field>? {
+        ReflectionUtils.getFieldByExtendType(presenceClass, storeClass)?.let { return listOf(it) }
+        for (holder in presenceClass.fields) {
+            val type = holder.type
+            if (type.isPrimitive || type.isArray || type.name.startsWith("java.")) continue
+            val store = ReflectionUtils.getFieldByExtendType(type, storeClass) ?: continue
+            holder.isAccessible = true
+            return listOf(holder, store)
+        }
+        return null
     }
 
     override fun doHook() {
@@ -171,7 +183,7 @@ class ShowOnline(loader: ClassLoader, preferences: SharedPreferences) :
         }
 
         tokenClass = sendPresenceMethod!!.parameterTypes[2]
-        fieldTokenDBInstance = ReflectionUtils.getFieldByExtendType(
+        tokenStorePath = findTokenStorePath(
             sendPresenceMethod!!.declaringClass, tcTokenMethod!!.declaringClass
         )
 
@@ -208,14 +220,16 @@ class ShowOnline(loader: ClassLoader, preferences: SharedPreferences) :
                     }
 
                     val presence = mInstancePresence ?: return
-                    val tokenDBField = fieldTokenDBInstance ?: return
+                    val storePath = tokenStorePath ?: return
                     val tcMethod = tcTokenMethod ?: return
                     val statusMethod = getStatusUser ?: return
                     val sendMethod = sendPresenceMethod ?: return
 
                     asyncExecutor.execute {
                         try {
-                            val tokenDBInstance = tokenDBField.get(presence)
+                            val tokenDBInstance = storePath.fold<Field, Any?>(presence) { owner, field ->
+                                owner?.let { field.get(it) }
+                            }
                             val tokenData =
                                 ReflectionUtils.callMethod(tcMethod, tokenDBInstance, userJid.userJid)
                             val tokenObj = tokenConstructor?.newInstance(

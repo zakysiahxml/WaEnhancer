@@ -645,4 +645,21 @@
     <string name="status_expiration_time">Scadenza dello stato</string>
     <string name="status_expiration_time_sum">Mostra nel visualizzatore degli stati quanto manca alla scadenza di ogni stato</string>
     <string name="status_expires_in">scade tra %1$s</string>
+    <string name="jump_first_message_scroll_button">Sopra il pulsante di scorrimento in basso</string>
+    <string name="hide_launcher_icon">Nascondi icona WAE</string>
+    <string name="hide_launcher_icon_sum">Nascondi l\'icona dell\'app WAE dal launcher</string>
+    <string name="hide_launcher_icon_dialog_title">Nascondi icona</string>
+    <string name="hide_launcher_icon_dialog_msg">Se nascondi l\'icona dell\'app, potrai aprirla solo dal menu delle impostazioni di WhatsApp o dal gestore LSPosed/Vector.\n\nLa scorciatoia del menu di WhatsApp è stata abilitata automaticamente.</string>
+    <string name="toastdeleted_sources">Mostra il toast per</string>
+    <string name="toastdeleted_sources_sum">Scegli in quali chat mostrare il toast del messaggio eliminato</string>
+    <string name="private_chats">Chat private</string>
+    <string name="tick_receipt_info">Spunte cliccabili</string>
+    <string name="tick_receipt_info_sum">Tocca le spunte di un messaggio inviato per vedere quando è stato consegnato e letto</string>
+    <string name="receipt_delivered">Consegnato: %s</string>
+    <string name="receipt_read">Letto: %s</string>
+    <string name="receipt_played">Riprodotto: %s</string>
+    <string name="receipt_not_available">Nessuna informazione di consegna</string>
+    <string name="receipt_time_ago">%s fa</string>
+    <string name="download_cover_photo_question">Scaricare la foto di copertina?</string>
+    <string name="cover_photo_original_unavailable">Originale non disponibile, viene salvata l\'immagine mostrata</string>
 </resources>

@@ -15,8 +15,20 @@ interface DelMessageDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     fun insertMessage(message: DelMessage)
 
-    @Query("SELECT msgid FROM delmessages WHERE jid = :jid")
-    fun getMessagesByJid(jid: String): List<String>
+    @Query(
+        "SELECT msgid FROM delmessages " +
+                "WHERE chat_lid = :chatLid OR chat_phone = :chatPhone OR jid IN (:jids)"
+    )
+    fun getMessagesByChat(chatLid: String?, chatPhone: String?, jids: List<String>): List<String>
+
+    @Query(
+        "UPDATE OR IGNORE delmessages " +
+                "SET jid = COALESCE(:chatLid, chat_lid, :chatPhone, jid), " +
+                "chat_lid = COALESCE(:chatLid, chat_lid), " +
+                "chat_phone = COALESCE(:chatPhone, chat_phone) " +
+                "WHERE chat_lid = :chatLid OR chat_phone = :chatPhone OR jid IN (:jids)"
+    )
+    fun updateChatJids(chatLid: String?, chatPhone: String?, jids: List<String>)
 
     @Query("SELECT timestamp FROM delmessages WHERE msgid = :msgid LIMIT 1")
     fun getTimestampByMessageId(msgid: String): Long?

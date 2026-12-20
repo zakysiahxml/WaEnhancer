@@ -117,6 +117,17 @@ class WaContactWpp(instance: Any?) {
                 null
             }
         }
+
+        @JvmStatic
+        fun isSavedContact(userJid: FMessageWpp.UserJid): Boolean? {
+            val phoneJid = userJid.phoneJid
+            if (phoneJid != null) {
+                getWaContactFromJid(FMessageWpp.UserJid(phoneJid, phoneJid))?.let {
+                    return it.isSavedContact()
+                }
+            }
+            return getWaContactFromJid(userJid)?.isSavedContact()
+        }
     }
 
     fun getObject(): Any = mInstance

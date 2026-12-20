@@ -61,7 +61,10 @@ class LockedChatsEnhancer(classLoader: ClassLoader, preferences: SharedPreferenc
             f.type == HashSet::class.java
         }
         val lockedChatsField =
-            lockedChatsFields.getOrNull(1) ?: lockedChatsFields.firstOrNull() ?: return
+            lockedChatsFields.getOrNull(1) ?: lockedChatsFields.firstOrNull()
+            ?: ReflectionUtils.findAllFieldsUsingFilter(chatCacheClass) { f ->
+                f.type == Set::class.java && !Modifier.isStatic(f.modifiers)
+            }.singleOrNull() ?: return
         lockedChatsField.isAccessible = true
 
         chatCacheClass.resolve().constructor { }.hookAll {
@@ -177,7 +180,8 @@ class LockedChatsEnhancer(classLoader: ClassLoader, preferences: SharedPreferenc
         }
         method.hook {
             before {
-                val manager = args[0] ?: return@before
+                val manager =
+                    (if (Modifier.isStatic(method.modifiers)) args[0] else instance) ?: return@before
                 val lockedIdentifiers = getLockedIdentifiers(lockedChatsField)
                 if (lockedIdentifiers.isEmpty()) return@before
                 val listField = ReflectionUtils.findFieldUsingFilterIfExists(manager.javaClass) {
@@ -697,7 +701,7 @@ class LockedChatsEnhancer(classLoader: ClassLoader, preferences: SharedPreferenc
         } ?: return emptySet()
 
         val lockedChats = try {
-            lockedChatsField.get(cache) as? HashSet<*> ?: return emptySet()
+            lockedChatsField.get(cache) as? Set<*> ?: return emptySet()
         } catch (_: Throwable) {
             return emptySet()
         }

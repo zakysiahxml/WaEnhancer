@@ -11,6 +11,8 @@
         <item>2.26.45.xx</item>
         <item>2.26.46.xx</item>
         <item>2.26.47.xx</item>
+        <item>2.26.48.xx</item>
+        <item>2.26.49.xx</item>
     </string-array>
     <string-array name="supported_versions_business">
         <item>2.26.38.xx</item>
@@ -23,6 +25,8 @@
         <item>2.26.45.xx</item>
         <item>2.26.46.xx</item>
         <item>2.26.47.xx</item>
+        <item>2.26.48.xx</item>
+        <item>2.26.49.xx</item>
     </string-array>
 
 
@@ -271,5 +275,25 @@
         <item>0.5</item>
         <item>0.75</item>
         <item>1.0</item>
+    </string-array>
+    <string-array name="jump_first_message_mode_entries">
+        <item>@string/disabled</item>
+        <item>@string/seentick_menu</item>
+        <item>@string/jump_first_message_scroll_button</item>
+    </string-array>
+    <string-array name="jump_first_message_mode_values">
+        <item>disabled</item>
+        <item>menu</item>
+        <item>scroll_button</item>
+    </string-array>
+    <string-array name="toastdeleted_sources_entries">
+        <item>@string/private_chats</item>
+        <item>@string/groups</item>
+        <item>@string/status</item>
+    </string-array>
+    <string-array name="toastdeleted_sources_values">
+        <item>private</item>
+        <item>groups</item>
+        <item>status</item>
     </string-array>
 </resources>

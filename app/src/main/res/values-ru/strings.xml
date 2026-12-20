@@ -576,4 +576,21 @@
     <string name="bottom_bar_mode_selected">Только выбранная</string>
     <string name="bottom_bar_mode_labeled">С подписями</string>
     <string name="bottom_bar_mode_unlabeled">Без подписей</string>
+    <string name="jump_first_message_scroll_button">Над кнопкой прокрутки вниз</string>
+    <string name="hide_launcher_icon">Скрыть иконку WAE</string>
+    <string name="hide_launcher_icon_sum">Скрыть иконку приложения WAE из лаунчера</string>
+    <string name="hide_launcher_icon_dialog_title">Скрыть иконку</string>
+    <string name="hide_launcher_icon_dialog_msg">Если вы скроете иконку приложения, вы сможете открыть его только из меню настроек WhatsApp или через менеджер LSPosed/Vector.\n\nЯрлык меню WhatsApp был автоматически включен.</string>
+    <string name="toastdeleted_sources">Показывать уведомление для</string>
+    <string name="toastdeleted_sources_sum">Выберите, в каких чатах показывать уведомление об удалённом сообщении</string>
+    <string name="private_chats">Личные чаты</string>
+    <string name="tick_receipt_info">Кликабельные галочки</string>
+    <string name="tick_receipt_info_sum">Нажмите на галочки отправленного сообщения, чтобы узнать, когда оно было доставлено и прочитано</string>
+    <string name="receipt_delivered">Доставлено: %s</string>
+    <string name="receipt_read">Прочитано: %s</string>
+    <string name="receipt_played">Прослушано: %s</string>
+    <string name="receipt_not_available">Пока нет информации о доставке</string>
+    <string name="receipt_time_ago">%s назад</string>
+    <string name="download_cover_photo_question">Скачать обложку?</string>
+    <string name="cover_photo_original_unavailable">Оригинал недоступен, сохраняется показанное изображение</string>
 </resources>

@@ -915,17 +915,27 @@ class DelMessageStore private constructor(private val context: Context) {
         dao = database.delMessageDao()
     }
 
-    fun insertMessage(jid: String, msgid: String, timestamp: Long) {
+    fun insertMessage(chatLid: String?, chatPhone: String?, msgid: String, timestamp: Long) {
+        val jid = chatLid ?: chatPhone ?: return
         safeDbCall(Unit) {
-            val message = DelMessage(jid = jid, msgid = msgid, timestamp = timestamp)
+            val message = DelMessage(
+                jid = jid,
+                chatLid = chatLid,
+                chatPhone = chatPhone,
+                msgid = msgid,
+                timestamp = timestamp
+            )
             dao.insertMessage(message)
         }
     }
 
-    fun getMessagesByJid(jid: String?): java.util.HashSet<String> {
-        if (jid == null) return java.util.HashSet()
-        return safeDbCall(java.util.HashSet()) {
-            HashSet(dao.getMessagesByJid(jid))
+    fun getMessagesByChat(chatLid: String?, chatPhone: String?): HashSet<String> {
+        val chatJids = listOfNotNull(chatLid, chatPhone)
+        if (chatJids.isEmpty()) return HashSet()
+        val jids = chatJids + chatJids.map { it.substringBefore('@') }
+        return safeDbCall(HashSet()) {
+            dao.updateChatJids(chatLid, chatPhone, jids)
+            HashSet(dao.getMessagesByChat(chatLid, chatPhone, jids))
         }
     }
 

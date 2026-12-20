@@ -1,0 +1,33 @@
+name: Other
+description: Questions, translations or anything that is not a bug or a feature request.
+title: "[Other] "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For general help and quick questions, the Telegram community is usually faster.
+        To report a problem, use the **Bug report** template instead, so the needed versions and logs are included.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Type
+      options:
+        - Question
+        - Translation
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: WaEnhancer and WhatsApp versions
+      description: If it is related to your setup.
+      placeholder: e.g. WaEnhancer 1.6.8, WhatsApp 2.26.47.76

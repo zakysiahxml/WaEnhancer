@@ -13,7 +13,7 @@ import com.wmods.wppenhacer.xposed.utils.Utils
 
 @Database(
     entities = [DelMessage::class, DeletedMessageBackupEntity::class],
-    version = 15,
+    version = 16,
     exportSchema = false
 )
 abstract class DelMessageDatabase : RoomDatabase() {
@@ -157,6 +157,15 @@ abstract class DelMessageDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_15_16 = object : Migration(15, 16) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE delmessages ADD COLUMN chat_lid TEXT")
+                db.execSQL("ALTER TABLE delmessages ADD COLUMN chat_phone TEXT")
+                db.execSQL("CREATE INDEX IF NOT EXISTS idx_delmessages_chat_lid ON delmessages (chat_lid)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS idx_delmessages_chat_phone ON delmessages (chat_phone)")
+            }
+        }
+
         fun getInstance(context: Context): DelMessageDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: createDatabaseBuilder(context).build().also { INSTANCE = it }
@@ -191,7 +200,8 @@ abstract class DelMessageDatabase : RoomDatabase() {
                     MIGRATION_11_12,
                     MIGRATION_12_13,
                     MIGRATION_13_14,
-                    MIGRATION_14_15
+                    MIGRATION_14_15,
+                    MIGRATION_15_16
                 )
                 .setQueryExecutor(Utils.databaseExecutor)
                 .setTransactionExecutor(Utils.databaseExecutor)

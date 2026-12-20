@@ -33,6 +33,7 @@ import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.luckypray.dexkit.query.enums.StringMatchType
 import java.io.File
+import java.lang.ref.WeakReference
 import java.lang.reflect.Field
 import java.lang.reflect.Method
 import java.lang.reflect.Modifier
@@ -47,8 +48,13 @@ object WppCore {
     val listenerActivity: ConcurrentHashMap.KeySetView<ActivityChangeState, Boolean> =
         ConcurrentHashMap.newKeySet<ActivityChangeState>()
 
-    @JvmField
-    internal var mCurrentActivity: Activity? = null
+    private var currentActivityRef = WeakReference<Activity>(null)
+
+    internal var mCurrentActivity: Activity?
+        get() = currentActivityRef.get()
+        set(value) {
+            currentActivityRef = WeakReference(value)
+        }
 
     private val DEVICE_SUFFIX_REGEX = Regex("\\.[\\d:]+@")
     private var mGenJidMethod: Method? = null
@@ -74,7 +80,7 @@ object WppCore {
     private var meManagerPhoneJidField: Field? = null
     private var meManagerInstance: Any? = null
     private var meManagerPhoneJidGetters: List<Method> = emptyList()
-    private var mConversationDelegate: Any? = null
+    private var mConversationDelegate: WeakReference<Any>? = null
     private var statusToMessageMethod: Method? = null
     private var statusToMessageMapper: Any? = null
     private var currentConversationJid: FMessageWpp.UserJid? = null
@@ -99,7 +105,7 @@ object WppCore {
             conversationJidField = Unobfuscator.loadUserJidConversationDelegate(loader)
             conversationJidField!!.declaringClass.resolve().constructor { }.hookAll {
                 after {
-                    mConversationDelegate = instance
+                    mConversationDelegate = WeakReference(instance)
                 }
             }
 
@@ -509,6 +515,19 @@ object WppCore {
     }
 
     @JvmStatic
+    fun getFMessageFromRowId(rowId: Long): Any? {
+        val messageStore = mCachedMessageStore ?: return null
+        val method = Unobfuscator.loadCachedMessageStoreRowIdMethod(messageStore.javaClass.classLoader!!)
+            ?.takeIf { it.declaringClass.isInstance(messageStore) } ?: return null
+        return try {
+            method.invoke(messageStore, rowId)
+        } catch (e: Exception) {
+            YukiLog.log(e)
+            null
+        }
+    }
+
+    @JvmStatic
     fun createUserJid(rawjid: String?): Any? {
         if (rawjid == null) return null
         return try {
@@ -524,7 +543,7 @@ object WppCore {
         if (currentConversationJid != null) return currentConversationJid
         return try {
             val conversation = getCurrentConversation() ?: return null
-            var conversationDelegate = mConversationDelegate
+            var conversationDelegate = mConversationDelegate?.get()
             if (conversation.javaClass.simpleName == "HomeActivity") {
                 val convFragmentMethod =
                     Unobfuscator.loadHomeConversationFragmentMethod(conversation.classLoader)
@@ -607,20 +626,20 @@ object WppCore {
 
     @JvmStatic
     fun getCurrentConversation(): Activity? {
-        if (mCurrentActivity == null) return null
+        val activity = mCurrentActivity ?: return null
         try {
             val conversation =
                 ReflectionUtils.findClass(
                     "com.whatsapp.Conversation",
-                    mCurrentActivity!!.classLoader
+                    activity.classLoader
                 )
-            if (conversation.isInstance(mCurrentActivity)) return mCurrentActivity
+            if (conversation.isInstance(activity)) return activity
 
-            if (mCurrentActivity!!.resources.configuration.smallestScreenWidthDp >= 600 && homeActivityClass.isInstance(
-                    mCurrentActivity
+            if (activity.resources.configuration.smallestScreenWidthDp >= 600 && homeActivityClass.isInstance(
+                    activity
                 )
             ) {
-                return mCurrentActivity
+                return activity
             }
         } catch (_: Exception) {
         }

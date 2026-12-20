@@ -23,6 +23,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.luckypray.dexkit.query.enums.StringMatchType
+import java.lang.ref.WeakReference
 import java.util.concurrent.ConcurrentHashMap
 import java.util.function.Predicate
 import java.util.regex.Pattern
@@ -34,6 +35,9 @@ class SeparateGroup(loader: ClassLoader, preferences: SharedPreferences) :
         Dispatchers.IO + SupervisorJob() + WaeCoroutineExceptionHandler
     )
 
+    @Volatile
+    private var unreadChatsSnapshot: List<Any>? = null
+
     companion object {
         const val CHATS = 200
         const val STATUS = 300
@@ -42,7 +46,9 @@ class SeparateGroup(loader: ClassLoader, preferences: SharedPreferences) :
         @JvmField
         @Volatile
         var tabs: List<Int> = emptyList()
-        val tabInstances = ConcurrentHashMap<Int, Any>()
+        private val tabInstances = ConcurrentHashMap<Int, WeakReference<Any>>()
+
+        fun aliveTab(tabId: Int): Any? = tabInstances[tabId]?.get()
 
         fun resolveUserJid(chat: Any): FMessageWpp.UserJid? {
             try {
@@ -120,14 +126,27 @@ class SeparateGroup(loader: ClassLoader, preferences: SharedPreferences) :
     }
 
     private fun hookTabCount() {
-        val runMethod = Unobfuscator.loadTabCountMethod(classLoader)
-        logDebug(Unobfuscator.getMethodDescriptor(runMethod))
-
         val enableCountMethod = Unobfuscator.loadEnableCountTabMethod(classLoader)
         val badgeWrapperConstructor = Unobfuscator.loadEnableCountTabBadgeWrapper(classLoader)
         val badgeItemConstructor = Unobfuscator.loadEnableCountTabBadgeItem(classLoader)
         val emptyBadgeClass = Unobfuscator.loadEnableCountTabEmptyBadgeClass(classLoader)
         logDebug(Unobfuscator.getMethodDescriptor(enableCountMethod))
+
+        try {
+            val unreadChatsMethod = Unobfuscator.loadUnreadChatsSetMethod(classLoader)
+            if (unreadChatsMethod == null) {
+                logDebug("Unread chats set not found, counting unread chats from the database")
+            } else {
+                unreadChatsMethod.hook {
+                    after {
+                        val chats = result as? Collection<*> ?: return@after
+                        unreadChatsSnapshot = chats.filterNotNull()
+                    }
+                }
+            }
+        } catch (e: Throwable) {
+            logDebug(e)
+        }
 
         enableCountMethod.hook {
             before {
@@ -139,7 +158,7 @@ class SeparateGroup(loader: ClassLoader, preferences: SharedPreferences) :
                 badgeScope.launch {
                     val unseenChatCounts = getUnseenChatCounts()
                     withContext(Dispatchers.Main) {
-                        if (tabs.contains(CHATS) && tabInstances.containsKey(CHATS)) {
+                        if (tabs.contains(CHATS) && aliveTab(CHATS) != null) {
                             val chatsBadge = if (unseenChatCounts.chatCount <= 0) {
                                 ReflectionUtils.getStaticObjectField(emptyBadgeClass, "A00")
                             } else {
@@ -153,7 +172,7 @@ class SeparateGroup(loader: ClassLoader, preferences: SharedPreferences) :
                                 args[0], chatsBadge, tabs.indexOf(CHATS)
                             )
                         }
-                        if (tabs.contains(GROUPS) && tabInstances.containsKey(GROUPS)) {
+                        if (tabs.contains(GROUPS) && aliveTab(GROUPS) != null) {
                             val chatsBadge = if (unseenChatCounts.groupCount <= 0) {
                                 ReflectionUtils.getStaticObjectField(emptyBadgeClass, "A00")
                             } else {
@@ -175,6 +194,22 @@ class SeparateGroup(loader: ClassLoader, preferences: SharedPreferences) :
     }
 
     fun getUnseenChatCounts(): UnseenChatCounts {
+        val snapshot = unreadChatsSnapshot
+        if (snapshot != null) {
+            var chatCount = 0
+            var groupCount = 0
+            for (jid in snapshot) {
+                val userJid = FMessageWpp.UserJid(jid)
+                if (userJid.isNull) continue
+                if (userJid.isGroup || userJid.isBroadcast) {
+                    groupCount++
+                } else if (userJid.isContact) {
+                    chatCount++
+                }
+            }
+            return UnseenChatCounts(chatCount = chatCount, groupCount = groupCount)
+        }
+
         val db = MessageStore.getInstance().getDatabase()
             ?: return UnseenChatCounts(chatCount = 0, groupCount = 0)
 
@@ -185,6 +220,9 @@ class SeparateGroup(loader: ClassLoader, preferences: SharedPreferences) :
         FROM chat
         INNER JOIN jid ON jid._id = chat.jid_row_id
         WHERE chat.unseen_message_count <> 0
+          AND chat.hidden = 0
+          AND jid.server <> 'newsletter'
+          AND NOT (jid.user = 'status' AND jid.server = 'broadcast')
           AND chat.archived = 0
           AND chat.chat_lock = 0
           AND (chat.group_type = 0 OR chat.group_type = 6)
@@ -289,7 +327,7 @@ class SeparateGroup(loader: ClassLoader, preferences: SharedPreferences) :
                             ReflectionUtils.getObjectField(fragmentField, instance)
                         tabInstances.remove(tabId)
                         if (convFragment != null) {
-                            tabInstances[tabId] = convFragment
+                            tabInstances[tabId] = WeakReference(convFragment)
                         }
                     }
                 }
@@ -309,7 +347,7 @@ class SeparateGroup(loader: ClassLoader, preferences: SharedPreferences) :
             after {
                 val tabId = tabs[args[0] as Int]
                 tabInstances.remove(tabId)
-                result?.let { tabInstances[tabId] = it }
+                result?.let { tabInstances[tabId] = WeakReference(it) }
             }
         }
 
@@ -326,7 +364,7 @@ class SeparateGroup(loader: ClassLoader, preferences: SharedPreferences) :
 
         fabintMethod.hook {
             after {
-                if (tabInstances[GROUPS] == instance) {
+                if (aliveTab(GROUPS) == instance) {
                     result = GROUPS
                 }
             }
@@ -357,8 +395,8 @@ class SeparateGroup(loader: ClassLoader, preferences: SharedPreferences) :
     }
 
     private fun filterChat(thiz: Any, chatsList: List<*>): List<*> {
-        val tabChat = tabInstances[CHATS]
-        val tabGroup = tabInstances[GROUPS]
+        val tabChat = aliveTab(CHATS)
+        val tabGroup = aliveTab(GROUPS)
 
         if (tabChat != thiz && tabGroup != thiz) {
             return chatsList

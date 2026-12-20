@@ -576,4 +576,21 @@
     <string name="bottom_bar_mode_selected">Seçili</string>
     <string name="bottom_bar_mode_labeled">Etiketli</string>
     <string name="bottom_bar_mode_unlabeled">Etiketsiz</string>
+    <string name="jump_first_message_scroll_button">Aşağı kaydırma düğmesinin üstünde</string>
+    <string name="hide_launcher_icon">WAE Simgesini Gizle</string>
+    <string name="hide_launcher_icon_sum">WAE uygulama simgesini başlatıcıdan gizle</string>
+    <string name="hide_launcher_icon_dialog_title">Simgeyi Gizle</string>
+    <string name="hide_launcher_icon_dialog_msg">Uygulama simgesini gizlerseniz, uygulamayı yalnızca WhatsApp ayarlar menüsünden veya LSPosed/Vector yöneticisinden açabilirsiniz.\n\nWhatsApp menü kısayolu otomatik olarak etkinleştirildi.</string>
+    <string name="toastdeleted_sources">Bildirimi şunlar için göster</string>
+    <string name="toastdeleted_sources_sum">Silinen mesaj bildiriminin hangi sohbetlerde gösterileceğini seçin</string>
+    <string name="private_chats">Özel sohbetler</string>
+    <string name="tick_receipt_info">Tıklanabilir tikler</string>
+    <string name="tick_receipt_info_sum">Gönderilen bir mesajın tiklerine dokunarak ne zaman iletildiğini ve okunduğunu görün</string>
+    <string name="receipt_delivered">İletildi: %s</string>
+    <string name="receipt_read">Okundu: %s</string>
+    <string name="receipt_played">Oynatıldı: %s</string>
+    <string name="receipt_not_available">Henüz iletim bilgisi yok</string>
+    <string name="receipt_time_ago">%s önce</string>
+    <string name="download_cover_photo_question">Kapak fotoğrafı indirilsin mi?</string>
+    <string name="cover_photo_original_unavailable">Orijinal mevcut değil, gösterilen görüntü kaydediliyor</string>
 </resources>

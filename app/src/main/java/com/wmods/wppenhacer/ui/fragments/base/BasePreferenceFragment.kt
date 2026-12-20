@@ -2,6 +2,7 @@ package com.wmods.wppenhacer.ui.fragments.base
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.ComponentName
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
@@ -27,6 +28,7 @@ import com.jaredrummler.android.colorpicker.ColorPreferenceCompat
 import com.wmods.wppenhacer.App
 import com.wmods.wppenhacer.BuildConfig
 import com.wmods.wppenhacer.R
+import com.wmods.wppenhacer.activities.MainActivity
 import com.wmods.wppenhacer.preference.FloatSeekBarPreference
 import com.wmods.wppenhacer.xposed.utils.Utils
 import rikka.material.preference.MaterialSwitchPreference
@@ -200,6 +202,30 @@ abstract class BasePreferenceFragment : PreferenceFragmentCompat(),
                 }
                 true
             }
+
+        findPreference<MaterialSwitchPreference>("hide_launcher_icon")?.onPreferenceChangeListener =
+            Preference.OnPreferenceChangeListener { _, newValue ->
+                if (newValue is Boolean && newValue) {
+                    prefs.edit().putBoolean("open_wae", true).apply()
+                    MaterialAlertDialogBuilder(requireContext())
+                        .setTitle(R.string.hide_launcher_icon_dialog_title)
+                        .setMessage(R.string.hide_launcher_icon_dialog_msg)
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show()
+                }
+                true
+            }
+    }
+
+    private fun setLauncherIconHidden(hidden: Boolean) {
+        val context = context ?: return
+        val state = if (hidden) PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+        else PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
+        context.packageManager.setComponentEnabledSetting(
+            ComponentName(context.packageName, "${MainActivity::class.java.name.substringBeforeLast('.')}.LauncherActivity"),
+            state,
+            PackageManager.DONT_KILL_APP
+        )
     }
 
     private fun checkStoragePermission(newValue: Any?): Boolean {
@@ -243,6 +269,10 @@ abstract class BasePreferenceFragment : PreferenceFragmentCompat(),
 
         if (key == "wae_color_mode" || key == "wae_color_preset") {
             activity?.recreate()
+        }
+
+        if (key == "hide_launcher_icon") {
+            setLauncherIconHidden(prefs.getBoolean("hide_launcher_icon", false))
         }
 
         if (key == "force_english") {

@@ -184,8 +184,9 @@ class GeneralFragment : BaseFragment() {
             thread {
                 val result = runCatching(task)
                 activity.runOnUiThread {
-                    progress.dismiss()
-                    if (!isAdded || activity.isFinishing || activity.isDestroyed) return@runOnUiThread
+                    if (activity.isDestroyed) return@runOnUiThread
+                    if (progress.isShowing) progress.dismiss()
+                    if (!isAdded || activity.isFinishing) return@runOnUiThread
                     result.onSuccess(onResult).onFailure { error ->
                         Toast.makeText(
                             activity,

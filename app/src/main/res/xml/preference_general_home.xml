@@ -59,6 +59,11 @@
             app:title="@string/force_english" />
 
         <rikka.material.preference.MaterialSwitchPreference
+            app:key="hide_launcher_icon"
+            app:summary="@string/hide_launcher_icon_sum"
+            app:title="@string/hide_launcher_icon" />
+
+        <rikka.material.preference.MaterialSwitchPreference
             app:defaultValue="true"
             app:key="enablelogs"
             app:title="@string/verbose_logs" />

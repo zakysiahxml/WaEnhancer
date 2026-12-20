@@ -573,4 +573,21 @@
     <string name="bottom_bar_mode_selected">仅选中项</string>
     <string name="bottom_bar_mode_labeled">显示标签</string>
     <string name="bottom_bar_mode_unlabeled">不显示标签</string>
+    <string name="jump_first_message_scroll_button">在滚动到底部按钮上方</string>
+    <string name="hide_launcher_icon">隐藏 WAE 图标</string>
+    <string name="hide_launcher_icon_sum">从启动器中隐藏 WAE 应用图标</string>
+    <string name="hide_launcher_icon_dialog_title">隐藏图标</string>
+    <string name="hide_launcher_icon_dialog_msg">如果您隐藏应用图标，您只能从 WhatsApp 设置菜单或 LSPosed/Vector 管理器中打开它。\n\nWhatsApp 菜单快捷方式已自动启用。</string>
+    <string name="toastdeleted_sources">显示提示的范围</string>
+    <string name="toastdeleted_sources_sum">选择在哪些聊天中显示消息删除提示</string>
+    <string name="private_chats">私聊</string>
+    <string name="tick_receipt_info">可点击的勾号</string>
+    <string name="tick_receipt_info_sum">点击已发送消息的勾号，查看送达和已读时间</string>
+    <string name="receipt_delivered">已送达：%s</string>
+    <string name="receipt_read">已读：%s</string>
+    <string name="receipt_played">已播放：%s</string>
+    <string name="receipt_not_available">暂无送达信息</string>
+    <string name="receipt_time_ago">%s前</string>
+    <string name="download_cover_photo_question">下载封面照片？</string>
+    <string name="cover_photo_original_unavailable">原图不可用，正在保存显示的图片</string>
 </resources>

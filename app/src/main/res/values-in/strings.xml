@@ -585,4 +585,21 @@ Harap gunakan versi WhatsApp yang didukung!</string>
     <string name="bottom_bar_mode_selected">Terpilih</string>
     <string name="bottom_bar_mode_labeled">Berlabel</string>
     <string name="bottom_bar_mode_unlabeled">Tanpa label</string>
+    <string name="jump_first_message_scroll_button">Di atas tombol gulir ke bawah</string>
+    <string name="hide_launcher_icon">Sembunyikan Ikon WAE</string>
+    <string name="hide_launcher_icon_sum">Sembunyikan ikon aplikasi WAE dari peluncur</string>
+    <string name="hide_launcher_icon_dialog_title">Sembunyikan Ikon</string>
+    <string name="hide_launcher_icon_dialog_msg">Jika Anda menyembunyikan ikon aplikasi, Anda hanya dapat membukanya dari menu pengaturan WhatsApp atau dari pengelola LSPosed/Vector.\n\nPintasan menu WhatsApp telah diaktifkan secara otomatis.</string>
+    <string name="toastdeleted_sources">Tampilkan toast untuk</string>
+    <string name="toastdeleted_sources_sum">Pilih obrolan yang menampilkan toast pesan dihapus</string>
+    <string name="private_chats">Obrolan pribadi</string>
+    <string name="tick_receipt_info">Centang yang dapat diklik</string>
+    <string name="tick_receipt_info_sum">Ketuk centang pesan terkirim untuk melihat kapan pesan diterima dan dibaca</string>
+    <string name="receipt_delivered">Diterima: %s</string>
+    <string name="receipt_read">Dibaca: %s</string>
+    <string name="receipt_played">Diputar: %s</string>
+    <string name="receipt_not_available">Belum ada info pengiriman</string>
+    <string name="receipt_time_ago">%s yang lalu</string>
+    <string name="download_cover_photo_question">Unduh foto sampul?</string>
+    <string name="cover_photo_original_unavailable">Asli tidak tersedia, menyimpan gambar yang ditampilkan</string>
 </resources>

@@ -493,6 +493,15 @@ class FMessageWpp(fMessage: Any?) {
             return !VALID_DOMAINS.contains(domain)
         }
 
+        val lidRawString: String?
+            get() = listOf(userRawString, phoneRawString).firstOrNull { it?.endsWith("@lid") == true }
+
+        val pnRawString: String?
+            get() = listOf(phoneRawString, userRawString).firstOrNull { it != null && !it.endsWith("@lid") }
+
+        val chatKey: String?
+            get() = lidRawString ?: pnRawString
+
         val isStatus: Boolean
             get() {
                 return Objects.equals(phoneNumber, "status")

@@ -271,10 +271,10 @@ class MessageStore private constructor() {
 
     @SuppressLint("Recycle")
     @Synchronized
-    fun getFirstMessageInfoByChatRawJid(rawJid: String): MessageInfo? {
+    fun getFirstMessageInfosByChatRawJid(rawJid: String, limit: Int): List<MessageInfo> {
         val db = getDatabase()
         if (db == null || TextUtils.isEmpty(rawJid)) {
-            return null
+            return emptyList()
         }
 
         val sql = """
@@ -295,19 +295,20 @@ class MessageStore private constructor() {
             FROM message m
             INNER JOIN chat_target c ON c._id = m.chat_row_id
             ORDER BY m.sort_id ASC, m._id ASC
-            LIMIT 1
+            LIMIT ?
         """.trimIndent()
 
+        val result = ArrayList<MessageInfo>()
         try {
-            db.rawQuery(sql, arrayOf(rawJid, rawJid, rawJid)).use { cursor ->
-                if (cursor.moveToFirst()) {
-                    return MessageInfo(cursor.getLong(0), cursor.getLong(1), cursor.getLong(2))
+            db.rawQuery(sql, arrayOf(rawJid, rawJid, rawJid, limit.toString())).use { cursor ->
+                while (cursor.moveToNext()) {
+                    result.add(MessageInfo(cursor.getLong(0), cursor.getLong(1), cursor.getLong(2)))
                 }
             }
         } catch (e: Exception) {
             YukiLog.log(e)
         }
-        return null
+        return result
     }
 
     fun deleteStatusByMessageKey(messageKey: String?, callback: ((Boolean) -> Unit)? = null) {
@@ -631,4 +632,25 @@ class MessageStore private constructor() {
     }
 
     data class MessageInfo(val rowId: Long, val sortId: Long, val chatRowId: Long)
+
+    data class ReceiptInfo(val delivered: Long, val read: Long, val played: Long)
+
+    fun getReceiptsByRowId(rowId: Long): List<ReceiptInfo> {
+        val db = getDatabase() ?: return emptyList()
+        val receipts = ArrayList<ReceiptInfo>()
+        try {
+            db.rawQuery(
+                "SELECT receipt_timestamp, read_timestamp, played_timestamp " +
+                        "FROM receipt_user WHERE message_row_id=?",
+                arrayOf(rowId.toString())
+            ).use { cursor ->
+                while (cursor.moveToNext()) {
+                    receipts += ReceiptInfo(cursor.getLong(0), cursor.getLong(1), cursor.getLong(2))
+                }
+            }
+        } catch (e: Exception) {
+            YukiLog.log(e)
+        }
+        return receipts
+    }
 }

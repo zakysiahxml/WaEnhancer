@@ -347,6 +347,20 @@ object FeatureCatalog {
             "notification"
         )
         add(
+            catalog,
+            context,
+            "toastdeleted_sources",
+            R.string.toastdeleted_sources,
+            R.string.toastdeleted_sources_sum,
+            SearchableFeature.Category.GENERAL_CONVERSATION,
+            general,
+            "conversation",
+            "toast",
+            "deleted",
+            "groups",
+            "status"
+        )
+        add(
             catalog, context, "toast_viewed_message", R.string.toast_on_viewed_message,
             R.string.toast_on_viewed_message_sum, SearchableFeature.Category.GENERAL_CONVERSATION,
             general, "conversation", "toast", "viewed", "read", "notification"

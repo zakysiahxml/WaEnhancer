@@ -1,0 +1,109 @@
+name: Bug report
+description: Something in WaEnhancer is not working, crashes or shows an error.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Issues without the versions and logs below can't be investigated and will be closed.
+
+        **Before opening:**
+        - "Unofficial WhatsApp", "download the official WhatsApp" or "your number is no longer registered" is not a WaEnhancer bug: install Tricky Store with a valid keybox and make sure the device passes the **Device** integrity in Google Play Integrity.
+        - "Module disabled", "Bridge failed" or settings not being applied: enable WaEnhancer for WhatsApp **and the System Framework** in LSPosed/Vector, reboot, and run **Root Diagnostics** on the WaEnhancer home screen.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched the open and closed issues and this was not reported yet.
+          required: true
+        - label: I'm using the latest WaEnhancer release.
+          required: true
+        - label: My WhatsApp version is listed as supported in WaEnhancer.
+          required: true
+        - label: I rebooted the device after enabling or updating the module.
+          required: true
+  - type: input
+    id: wae_version
+    attributes:
+      label: WaEnhancer version
+      description: Shown on the WaEnhancer home screen, e.g. 1.6.8 (B3184915).
+    validations:
+      required: true
+  - type: dropdown
+    id: whatsapp_app
+    attributes:
+      label: WhatsApp app
+      options:
+        - WhatsApp
+        - WhatsApp Business
+        - Both
+    validations:
+      required: true
+  - type: input
+    id: whatsapp_version
+    attributes:
+      label: WhatsApp version
+      description: WhatsApp > Settings > Help > App info, e.g. 2.26.47.76.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device, Android version and ROM
+      placeholder: e.g. Pixel 8, Android 16, stock / Xiaomi 12, HyperOS 2, Android 15
+    validations:
+      required: true
+  - type: input
+    id: root
+    attributes:
+      label: Root solution and Xposed framework
+      description: Include the versions.
+      placeholder: e.g. Magisk 30.2 + Zygisk Next 1.3 + Vector 2.0 (API 101)
+    validations:
+      required: true
+  - type: input
+    id: feature
+    attributes:
+      label: Affected feature
+      description: The name of the WaEnhancer option, as shown in the settings.
+      placeholder: e.g. Hide Blue Ticks, Anti-Revoke, Status Download
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happens
+      description: Describe the problem and what you expected to happen instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Enable ...
+        2. Open ...
+        3. Tap ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: |
+        Paste at least one of these (the more the better):
+        - **"Error detected" dialog**: tap **Copy to clipboard** and paste here.
+        - **WhatsApp crash report** screen shown by WaEnhancer after a crash: copy the whole text.
+        - **Root Diagnostics** output from the WaEnhancer home screen.
+        - **LSPosed/Vector logs**: in the manager, open Logs, save the **verbose** log and attach the file here (keep "Verbose Logs for Debugger" enabled in WaEnhancer > General).
+        Large logs can be attached as a .txt or .zip file.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: media
+    attributes:
+      label: Screenshots or screen recording
+      description: Optional, but very helpful for UI problems.

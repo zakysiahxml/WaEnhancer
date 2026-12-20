@@ -576,4 +576,21 @@
     <string name="bottom_bar_mode_selected">Sélectionné</string>
     <string name="bottom_bar_mode_labeled">Étiqueté</string>
     <string name="bottom_bar_mode_unlabeled">Sans étiquette</string>
+    <string name="jump_first_message_scroll_button">Au-dessus du bouton de défilement vers le bas</string>
+    <string name="hide_launcher_icon">Masquer l\'icône WAE</string>
+    <string name="hide_launcher_icon_sum">Masquer l\'icône de l\'application WAE du lanceur</string>
+    <string name="hide_launcher_icon_dialog_title">Masquer l\'icône</string>
+    <string name="hide_launcher_icon_dialog_msg">Si vous masquez l\'icône de l\'application, vous ne pourrez l\'ouvrir que depuis le menu des paramètres de WhatsApp ou depuis le gestionnaire LSPosed/Vector.\n\nLe raccourci du menu WhatsApp a été automatiquement activé.</string>
+    <string name="toastdeleted_sources">Afficher le toast pour</string>
+    <string name="toastdeleted_sources_sum">Choisissez les discussions pour lesquelles le toast de message supprimé s\'affiche</string>
+    <string name="private_chats">Discussions privées</string>
+    <string name="tick_receipt_info">Coches cliquables</string>
+    <string name="tick_receipt_info_sum">Touchez les coches d\'un message envoyé pour voir quand il a été distribué et lu</string>
+    <string name="receipt_delivered">Distribué : %s</string>
+    <string name="receipt_read">Lu : %s</string>
+    <string name="receipt_played">Écouté : %s</string>
+    <string name="receipt_not_available">Aucune information de distribution pour l\'instant</string>
+    <string name="receipt_time_ago">il y a %s</string>
+    <string name="download_cover_photo_question">Télécharger la photo de couverture ?</string>
+    <string name="cover_photo_original_unavailable">Original indisponible, enregistrement de l\'image affichée</string>
 </resources>

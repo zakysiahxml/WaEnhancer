@@ -660,4 +660,21 @@
     <string name="status_expiration_time">Status expiration time</string>
     <string name="status_expiration_time_sum">Shows in the status viewer how long each status has left before it expires</string>
     <string name="status_expires_in">expires in %1$s</string>
+    <string name="jump_first_message_scroll_button">Above the scroll-to-bottom button</string>
+    <string name="hide_launcher_icon">Hide WAE Icon</string>
+    <string name="hide_launcher_icon_sum">Hide WAE app icon from the launcher</string>
+    <string name="hide_launcher_icon_dialog_title">Hide Launcher Icon</string>
+    <string name="hide_launcher_icon_dialog_msg">If you hide the app icon, you can only open it from the WhatsApp settings menu or from the LSPosed/Vector manager.\n\nThe WhatsApp menu shortcut has been automatically enabled.</string>
+    <string name="toastdeleted_sources">Show the toast for</string>
+    <string name="toastdeleted_sources_sum">Choose which chats show the deleted message toast</string>
+    <string name="private_chats">Private chats</string>
+    <string name="tick_receipt_info">Clickable ticks</string>
+    <string name="tick_receipt_info_sum">Tap the ticks of a sent message to see when it was delivered and read</string>
+    <string name="receipt_delivered">Delivered: %s</string>
+    <string name="receipt_read">Read: %s</string>
+    <string name="receipt_played">Played: %s</string>
+    <string name="receipt_not_available">No delivery info yet</string>
+    <string name="receipt_time_ago">%s ago</string>
+    <string name="download_cover_photo_question">Download the cover photo?</string>
+    <string name="cover_photo_original_unavailable">Original not available, saving the image shown</string>
 </resources>

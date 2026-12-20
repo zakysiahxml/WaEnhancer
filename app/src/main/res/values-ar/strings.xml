@@ -576,4 +576,21 @@
     <string name="bottom_bar_mode_selected">المحدد فقط</string>
     <string name="bottom_bar_mode_labeled">مع التسميات</string>
     <string name="bottom_bar_mode_unlabeled">بدون تسميات</string>
+    <string name="jump_first_message_scroll_button">فوق زر التمرير إلى الأسفل</string>
+    <string name="hide_launcher_icon">إخفاء أيقونة WAE</string>
+    <string name="hide_launcher_icon_sum">إخفاء أيقونة تطبيق WAE من مشغل التطبيقات</string>
+    <string name="hide_launcher_icon_dialog_title">إخفاء الأيقونة</string>
+    <string name="hide_launcher_icon_dialog_msg">إذا قمت بإخفاء أيقونة التطبيق، يمكنك فقط فتحه من قائمة إعدادات WhatsApp أو من مدير LSPosed/Vector.\n\nتم تمكين اختصار قائمة WhatsApp تلقائيًا.</string>
+    <string name="toastdeleted_sources">إظهار الإشعار لـ</string>
+    <string name="toastdeleted_sources_sum">اختر المحادثات التي يظهر فيها إشعار حذف الرسالة</string>
+    <string name="private_chats">المحادثات الخاصة</string>
+    <string name="tick_receipt_info">علامات قابلة للنقر</string>
+    <string name="tick_receipt_info_sum">انقر على علامات الرسالة المرسلة لمعرفة وقت تسليمها وقراءتها</string>
+    <string name="receipt_delivered">تم التسليم: %s</string>
+    <string name="receipt_read">تمت القراءة: %s</string>
+    <string name="receipt_played">تم التشغيل: %s</string>
+    <string name="receipt_not_available">لا توجد معلومات تسليم بعد</string>
+    <string name="receipt_time_ago">منذ %s</string>
+    <string name="download_cover_photo_question">هل تريد تنزيل صورة الغلاف؟</string>
+    <string name="cover_photo_original_unavailable">الصورة الأصلية غير متاحة، يتم حفظ الصورة المعروضة</string>
 </resources>

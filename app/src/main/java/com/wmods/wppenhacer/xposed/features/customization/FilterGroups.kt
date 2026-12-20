@@ -21,6 +21,7 @@ import com.wmods.wppenhacer.xposed.core.devkit.UnobfuscatorCache
 import com.wmods.wppenhacer.xposed.utils.DesignUtils
 import com.wmods.wppenhacer.xposed.utils.ReflectionUtils
 import com.wmods.wppenhacer.xposed.utils.Utils
+import java.lang.ref.WeakReference
 import java.lang.reflect.Method
 
 class FilterGroups(
@@ -32,12 +33,28 @@ class FilterGroups(
     private var currentTab: Int = CHATS_TAB_POSITION
 
     @Volatile
-    private var conversationFragment: Any? = null
+    private var conversationFragmentRef = WeakReference<Any>(null)
+
+    private var conversationFragment: Any?
+        get() = conversationFragmentRef.get()
+        set(value) {
+            conversationFragmentRef = WeakReference(value)
+        }
 
     private var methodOnConversationsListChanged: Method? = null
 
-    private var tabConversas: TextView? = null
-    private var tabGrupos: TextView? = null
+    private var tabConversasRef = WeakReference<TextView>(null)
+    private var tabGruposRef = WeakReference<TextView>(null)
+    private var tabConversas: TextView?
+        get() = tabConversasRef.get()
+        set(value) {
+            tabConversasRef = WeakReference(value)
+        }
+    private var tabGrupos: TextView?
+        get() = tabGruposRef.get()
+        set(value) {
+            tabGruposRef = WeakReference(value)
+        }
 
     @Throws(Throwable::class)
     override fun doHook() {
@@ -174,7 +191,7 @@ class FilterGroups(
 
         val chatsLabel = UnobfuscatorCache.getInstance().getString("Chats")
 
-        tabConversas = createTab(
+        val chatsTab = createTab(
             context = context,
             text = chatsLabel.ifEmpty { "Chats" },
             position = CHATS_TAB_POSITION
@@ -187,7 +204,7 @@ class FilterGroups(
             setOnClickListener { updateContent(CHATS_TAB_POSITION, true) }
         }
 
-        tabGrupos = createTab(
+        val groupsTab = createTab(
             context = context,
             text = UnobfuscatorCache.getInstance().getString("groups"),
             position = GROUPS_TAB_POSITION
@@ -200,8 +217,10 @@ class FilterGroups(
             setOnClickListener { updateContent(GROUPS_TAB_POSITION, true) }
         }
 
-        tabLayout.addView(tabConversas)
-        tabLayout.addView(tabGrupos)
+        tabConversas = chatsTab
+        tabGrupos = groupsTab
+        tabLayout.addView(chatsTab)
+        tabLayout.addView(groupsTab)
 
         container.addView(mainLayout)
         container.addView(filter)

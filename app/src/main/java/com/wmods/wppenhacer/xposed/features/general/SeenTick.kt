@@ -61,6 +61,7 @@ class SeenTick(
     private var shownStatus: StatusItemWpp? = null
 
     companion object {
+        private const val MAX_REGISTERED_VIEWS = 256
         private var mWaJobManager: Any? = null
         private var mSendReadClass: Class<*>? = null
         private var waJobManagerMethod: Method? = null
@@ -134,6 +135,9 @@ class SeenTick(
 
     private fun registerMessageView(messageId: String?, view: ImageView?) {
         if (messageId == null || view == null) return
+        if (messageMap.size >= MAX_REGISTERED_VIEWS) {
+            messageMap.values.removeIf { it.get() == null }
+        }
         messageMap[messageId] = WeakReference(view)
     }
 

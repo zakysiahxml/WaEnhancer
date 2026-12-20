@@ -1,0 +1,45 @@
+name: Feature request
+description: Suggest a new feature or an improvement to an existing one.
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched the open and closed issues and this was not requested yet.
+          required: true
+        - label: I checked that this option doesn't already exist (use the search in the WaEnhancer settings).
+          required: true
+        - label: This is a single feature (open one issue per feature).
+          required: true
+  - type: dropdown
+    id: whatsapp_app
+    attributes:
+      label: WhatsApp app
+      options:
+        - WhatsApp
+        - WhatsApp Business
+        - Both
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to do, and why is it not possible or annoying today?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed feature
+      description: Describe how it should work, where the option should be and what it should change.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives or references
+      description: Other mods or apps that have it, workarounds you tried, screenshots or mockups.

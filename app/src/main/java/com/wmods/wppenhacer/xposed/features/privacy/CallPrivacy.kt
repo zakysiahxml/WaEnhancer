@@ -155,8 +155,7 @@ class CallPrivacy(loader: ClassLoader, preferences: SharedPreferences) :
             PrivacyType.ALL_BLOCKED -> true
             PrivacyType.ALL_PERMITTED -> false
             PrivacyType.ONLY_UNKNOWN -> {
-                val waContact = WaContactWpp.getWaContactFromJid(userJid) ?: return true
-                !waContact.isSavedContact()
+                WaContactWpp.isSavedContact(userJid) != true
             }
 
             PrivacyType.BACKLIST -> {
