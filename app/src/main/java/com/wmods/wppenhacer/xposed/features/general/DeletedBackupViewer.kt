@@ -47,6 +47,7 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.highcapable.kavaref.KavaRef.Companion.resolve
 import com.highcapable.yukihookapi.extension.kavaref.hook
 import com.wmods.wppenhacer.R
+import com.wmods.wppenhacer.utils.HomeButton
 import com.wmods.wppenhacer.xposed.core.Feature
 import com.wmods.wppenhacer.xposed.core.WppCore
 import com.wmods.wppenhacer.xposed.core.components.AlertDialogWpp
@@ -144,7 +145,7 @@ class DeletedBackupViewer(
         if (!xprefs.getBoolean("deleted_message_capture", false)) return
 
         if (MENU_ITEM_ADDED.compareAndSet(false, true)) {
-            MenuHome.addMenuItem { menu, activity -> insertViewerMenuItem(menu, activity) }
+            MenuHome.addMenuItem(HomeButton.DELETED_MESSAGES, ::insertViewerMenuItem)
         }
 
         val aboutClass = WppCore.aboutActivityClass
@@ -264,19 +265,15 @@ class DeletedBackupViewer(
         }
     }
 
-    private fun insertViewerMenuItem(menu: Menu, activity: Activity) {
-        val newSettings = xprefs.getBoolean("buttonaction", true)
+    private fun insertViewerMenuItem(menu: Menu, activity: Activity): MenuItem {
         val icon = activity.getDrawable(R.drawable.ic_delete)
-        icon?.setTint(if (newSettings) DesignUtils.getPrimaryTextColor() else -0x796960)
         val item = menu.add(0, 0, 0, R.string.deleted_message_notification_channel)
         if (icon != null) item.icon = icon
-        if (newSettings) {
-            item.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
-        }
         item.setOnMenuItemClickListener {
             authenticateAndOpenViewer(activity)
             true
         }
+        return item
     }
 
     private fun authenticateAndOpenViewer(activity: Activity) {

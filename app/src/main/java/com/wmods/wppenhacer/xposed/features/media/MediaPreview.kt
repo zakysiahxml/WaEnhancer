@@ -33,6 +33,8 @@ import android.widget.Toast
 import android.widget.VideoView
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.graphics.toColorInt
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import com.wmods.wppenhacer.R
 import com.wmods.wppenhacer.xposed.core.Feature
@@ -314,6 +316,19 @@ class MediaPreview(
                                     ViewGroup.LayoutParams.MATCH_PARENT
                                 )
                                 setBackgroundColor(Color.TRANSPARENT)
+                            }
+                            ViewCompat.setOnApplyWindowInsetsListener(mainContainer) { view, insets ->
+                                val safeArea = insets.getInsets(
+                                    WindowInsetsCompat.Type.systemBars() or
+                                            WindowInsetsCompat.Type.displayCutout()
+                                )
+                                view.setPadding(
+                                    safeArea.left,
+                                    safeArea.top,
+                                    safeArea.right,
+                                    safeArea.bottom
+                                )
+                                WindowInsetsCompat.CONSUMED
                             }
 
                             dialog = previewDialog
@@ -682,7 +697,8 @@ class MediaPreview(
                 return
             }
 
-            val videoContainer = RelativeLayout(context).apply {
+            val videoContainer = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
                 layoutParams = FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.MATCH_PARENT,
                     FrameLayout.LayoutParams.MATCH_PARENT
@@ -691,18 +707,24 @@ class MediaPreview(
 
             val videoView = VideoView(context)
             currentVideoView = videoView
-            val videoParams = RelativeLayout.LayoutParams(
-                RelativeLayout.LayoutParams.MATCH_PARENT,
-                RelativeLayout.LayoutParams.MATCH_PARENT
-            ).apply {
-                addRule(RelativeLayout.CENTER_IN_PARENT)
-            }
-            videoView.layoutParams = videoParams
+            videoView.layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                Gravity.CENTER
+            )
             videoView.id = View.generateViewId()
 
             val controls = createVideoControls(context, videoView)
 
-            videoContainer.addView(videoView)
+            val videoFrame = FrameLayout(context).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    0,
+                    1f
+                )
+                addView(videoView)
+            }
+            videoContainer.addView(videoFrame)
             videoContainer.addView(controls)
             container.addView(videoContainer)
 
@@ -721,6 +743,7 @@ class MediaPreview(
 
             videoView.setOnCompletionListener {
                 videoView.seekTo(0)
+                resetVideoProgress(controls)
                 updatePlayPauseButton(controls, false)
             }
 
@@ -741,12 +764,10 @@ class MediaPreview(
         currentSpeed = 1.0f
         val controls = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            val controlsParams = RelativeLayout.LayoutParams(
-                RelativeLayout.LayoutParams.MATCH_PARENT,
-                RelativeLayout.LayoutParams.WRAP_CONTENT
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
             )
-            controlsParams.addRule(RelativeLayout.ALIGN_PARENT_BOTTOM)
-            layoutParams = controlsParams
             setBackgroundColor("#99000000".toColorInt())
             setPadding(
                 dpToPx(context, 16),
@@ -823,15 +844,20 @@ class MediaPreview(
             setTextColor(Color.WHITE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
             gravity = Gravity.CENTER
+            maxLines = 1
+            minWidth = dpToPx(context, 48)
+            background = DesignUtils.getDrawableByName("download_background")
             setPadding(
                 dpToPx(context, 8),
                 dpToPx(context, 4),
                 dpToPx(context, 8),
                 dpToPx(context, 4)
             )
-            background = DesignUtils.getDrawableByName("download_background")
 
-            val speedParams = LinearLayout.LayoutParams(dpToPx(context, 40), dpToPx(context, 24))
+            val speedParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
             speedParams.leftMargin = dpToPx(context, 16)
             layoutParams = speedParams
 
@@ -912,8 +938,8 @@ class MediaPreview(
         seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
                 if (fromUser && videoView.duration > 0) {
-                    val newPosition = (progress * videoView.duration) / 100
-                    videoView.seekTo(newPosition)
+                    videoView.seekTo(progress)
+                    currentTime.text = formatTime(progress)
                 }
             }
 
@@ -925,9 +951,9 @@ class MediaPreview(
         val updateRunnable = object : Runnable {
             override fun run() {
                 if (videoView.isPlaying && videoView.duration > 0) {
-                    val progress = (videoView.currentPosition * 100) / videoView.duration
-                    seekBar.progress = progress
-                    currentTime.text = formatTime(videoView.currentPosition)
+                    val position = videoView.currentPosition
+                    seekBar.progress = position
+                    currentTime.text = formatTime(position)
                 }
                 if (dialog?.isShowing == true) {
                     updateHandler.postDelayed(this, 500)
@@ -946,7 +972,17 @@ class MediaPreview(
         playPauseBtn.tag = if (isPlaying) "playing" else "paused"
     }
 
+    private fun resetVideoProgress(controls: LinearLayout) {
+        val seekBar = controls.getChildAt(0) as SeekBar
+        val buttonsContainer = controls.getChildAt(1) as LinearLayout
+        val currentTime = buttonsContainer.getChildAt(1) as TextView
+        seekBar.progress = 0
+        currentTime.text = formatTime(0)
+    }
+
     private fun updateVideoDuration(controls: LinearLayout, duration: Int) {
+        val seekBar = controls.getChildAt(0) as SeekBar
+        seekBar.max = duration.coerceAtLeast(1)
         val buttonsContainer = controls.getChildAt(1) as LinearLayout
         val totalTime = buttonsContainer.getChildAt(3) as TextView
         totalTime.text = formatTime(duration)

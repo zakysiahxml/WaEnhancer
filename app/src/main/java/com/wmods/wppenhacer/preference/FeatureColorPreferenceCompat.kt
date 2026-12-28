@@ -7,6 +7,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
 import androidx.preference.PreferenceViewHolder
+import com.jaredrummler.android.colorpicker.ColorPanelView
 import com.jaredrummler.android.colorpicker.ColorPreferenceCompat
 import com.wmods.wppenhacer.R
 
@@ -18,8 +19,27 @@ class FeatureColorPreferenceCompat(context: Context, attrs: AttributeSet?) :
         setIconSpaceReserved(true)
     }
 
+    private val savedColor: Int
+        get() = super.getPersistedInt(DEFAULT_COLOR)
+
+    override fun getPersistedInt(defaultReturnValue: Int): Int =
+        savedColor.takeIf { it != DEFAULT_COLOR } ?: defaultReturnValue
+
+    private fun resetColor() {
+        persistInt(DEFAULT_COLOR)
+        notifyChanged()
+    }
+
     override fun onBindViewHolder(holder: PreferenceViewHolder) {
         super.onBindViewHolder(holder)
+
+        val color = savedColor
+        (holder.findViewById(R.id.cpv_preference_preview_color_panel) as? ColorPanelView)?.color =
+            color
+        holder.findViewById(R.id.reset_color)?.apply {
+            visibility = if (color == DEFAULT_COLOR) View.GONE else View.VISIBLE
+            setOnClickListener { resetColor() }
+        }
 
         val iconContainer = holder.findViewById(R.id.icon_container) as? FrameLayout
         val widgetFrame = holder.findViewById(android.R.id.widget_frame) as? FrameLayout
@@ -41,5 +61,9 @@ class FeatureColorPreferenceCompat(context: Context, attrs: AttributeSet?) :
                 }
             }
         }
+    }
+
+    private companion object {
+        const val DEFAULT_COLOR = 0
     }
 }

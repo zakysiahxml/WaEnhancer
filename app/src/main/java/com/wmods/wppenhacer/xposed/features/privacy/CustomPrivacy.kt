@@ -28,6 +28,7 @@ import com.highcapable.yukihookapi.extension.kavaref.hook
 import com.highcapable.yukihookapi.hook.param.HookParam
 import com.wmods.wppenhacer.R
 import com.wmods.wppenhacer.adapter.CustomPrivacyAdapter
+import com.wmods.wppenhacer.utils.HomeButton
 import com.wmods.wppenhacer.xposed.core.Feature
 import com.wmods.wppenhacer.xposed.core.WppCore
 import com.wmods.wppenhacer.xposed.core.components.AlertDialogWpp
@@ -231,9 +232,8 @@ class CustomPrivacy(
             Utils.dipToPixels(24),
             Utils.dipToPixels(24)
         )
-        icon.setTint(0xff8696a0.toInt())
 
-        MenuHome.addMenuItem { menu, activity ->
+        MenuHome.addMenuItem(HomeButton.CUSTOM_PRIVACY) { menu, activity ->
             menu.add(0, 0, 0, R.string.custom_privacy)
                 .setIcon(icon)
                 .setOnMenuItemClickListener {

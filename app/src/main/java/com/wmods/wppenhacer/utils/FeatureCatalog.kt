@@ -140,9 +140,9 @@ object FeatureCatalog {
 
         // Home screen preferences.
         add(
-            catalog, context, "buttonaction", R.string.show_menu_buttons_as_icons,
-            R.string.show_menu_buttons_as_icons_sum, SearchableFeature.Category.GENERAL_HOMESCREEN,
-            general, "homescreen", "menu", "icons", "buttons"
+            catalog, context, HomeButton.PREF_LAYOUT, R.string.home_buttons,
+            R.string.home_buttons_sum, SearchableFeature.Category.GENERAL_HOMESCREEN,
+            general, "homescreen", "menu", "icons", "buttons", "toolbar", "order"
         )
         add(
             catalog,
@@ -940,6 +940,11 @@ object FeatureCatalog {
             "audio",
             "transcription",
             "text"
+        )
+        add(
+            catalog, context, "auto_transcription", R.string.auto_transcription,
+            R.string.auto_transcription_sum, category, fragment, null,
+            "transcription", "automatic", "voice", "audio"
         )
         add(
             catalog,

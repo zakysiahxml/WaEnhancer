@@ -190,7 +190,7 @@ class FMessageWpp(fMessage: Any?) {
             }
         }
 
-    val mediaFile: File?
+    val loadedMediaFile: File?
         get() {
             try {
                 if (!isMediaFile) return null
@@ -204,6 +204,17 @@ class FMessageWpp(fMessage: Any?) {
                         if (mediaFile != null) return mediaFile
                     }
                 }
+            } catch (e: Exception) {
+                YukiLog.log(e)
+            }
+            return null
+        }
+
+    val mediaFile: File?
+        get() {
+            try {
+                if (!isMediaFile) return null
+                loadedMediaFile?.let { return it }
                 val filePath = MessageStore.getInstance().getMediaFromID(rowId) ?: return null
                 if (!filePath.startsWith("file://") && !filePath.startsWith("/")) {
                     return File(WppCore.getRootWhatsAppDir(), filePath)

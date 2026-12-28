@@ -10,6 +10,7 @@ import com.highcapable.kavaref.KavaRef.Companion.resolve
 import com.highcapable.yukihookapi.extension.kavaref.hook
 import com.wmods.wppenhacer.BuildConfig
 import com.wmods.wppenhacer.R
+import com.wmods.wppenhacer.utils.HomeButton
 import com.wmods.wppenhacer.xposed.core.Feature
 import com.wmods.wppenhacer.xposed.core.WppCore.getPrivBoolean
 import com.wmods.wppenhacer.xposed.core.WppCore.homeActivityClass
@@ -17,66 +18,26 @@ import com.wmods.wppenhacer.xposed.core.WppCore.setPrivBoolean
 import com.wmods.wppenhacer.xposed.core.components.AlertDialogWpp
 import com.wmods.wppenhacer.xposed.utils.DesignUtils
 import com.wmods.wppenhacer.xposed.utils.Utils
-import java.util.concurrent.CopyOnWriteArraySet
+import java.util.concurrent.ConcurrentHashMap
 
 class MenuHome(classLoader: ClassLoader, preferences: SharedPreferences) :
     Feature(classLoader, preferences) {
     @Throws(Throwable::class)
     override fun doHook() {
         hookMenu()
-        val action = xprefs.getBoolean("buttonaction", true)
-
-        // restart button
-        addMenuItem { menu, activity ->
-            insertRestartButton(
-                menu,
-                activity,
-                action
-            )
-        }
-
-        // dnd mode
-        addMenuItem { menu, activity ->
-            insertDNDOption(
-                menu,
-                activity,
-                action
-            )
-        }
-
-        // ghost mode
-        addMenuItem { menu, activity ->
-            insertGhostModeOption(
-                menu,
-                activity,
-                action
-            )
-        }
-
-        // freeze last seen
-        addMenuItem { menu, activity ->
-            insertFreezeLastSeenOption(
-                menu,
-                activity,
-                action
-            )
-        }
-
-        // open WAE
-        addMenuItem { menu, activity ->
-            this.insertOpenWae(
-                menu,
-                activity
-            )
-        }
+        addMenuItem(HomeButton.RESTART, ::insertRestartButton)
+        addMenuItem(HomeButton.DND, ::insertDNDOption)
+        addMenuItem(HomeButton.GHOST, ::insertGhostModeOption)
+        addMenuItem(HomeButton.FREEZE_LAST_SEEN, ::insertFreezeLastSeenOption)
+        addMenuItem(HomeButton.OPEN_WAE, ::insertOpenWae)
     }
 
-    private fun insertOpenWae(menu: Menu, activity: Activity) {
+    private fun insertOpenWae(menu: Menu, activity: Activity): MenuItem? {
         val waeMenu = xprefs.getBoolean("open_wae", true)
-        if (!waeMenu) return
-        val itemMenu = menu.add(0, 0, 9999, " " + activity.getString(R.string.app_name))
+        if (!waeMenu) return null
+        val order = if (xprefs.getString(HomeButton.PREF_LAYOUT, null) == null) 9999 else 0
+        val itemMenu = menu.add(0, 0, order, " " + activity.getString(R.string.app_name))
         val iconDraw = DesignUtils.getDrawableByName("ic_settings")
-        iconDraw!!.setTint(-0x796960)
         itemMenu.icon = iconDraw
         itemMenu.setOnMenuItemClickListener {
             try {
@@ -90,27 +51,24 @@ class MenuHome(classLoader: ClassLoader, preferences: SharedPreferences) :
             }
             true
         }
+        return itemMenu
     }
 
-    private fun insertGhostModeOption(menu: Menu, activity: Activity, newSettings: Boolean) {
+    private fun insertGhostModeOption(menu: Menu, activity: Activity): MenuItem? {
         val ghostmode = getPrivBoolean("ghostmode", false)
         if (!xprefs.getBoolean("ghostmode", true)) {
             if (ghostmode) {
                 setPrivBoolean("ghostmode", false)
                 Utils.doRestart(activity)
             }
-            return
+            return null
         }
         val itemMenu = menu.add(0, 0, 0, R.string.ghost_mode)
 
         val iconDraw =
             activity.getDrawable(if (ghostmode) R.drawable.ghost_enabled else R.drawable.ghost_disabled)
         if (iconDraw != null) {
-            iconDraw.setTint(if (newSettings) DesignUtils.getPrimaryTextColor() else -0x796960)
             itemMenu.icon = iconDraw
-        }
-        if (newSettings) {
-            itemMenu.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
         }
         itemMenu.setOnMenuItemClickListener {
             AlertDialogWpp(activity).setTitle(
@@ -129,41 +87,35 @@ class MenuHome(classLoader: ClassLoader, preferences: SharedPreferences) :
                 }.show()
             true
         }
+        return itemMenu
     }
 
-    private fun insertRestartButton(menu: Menu, activity: Activity, newSettings: Boolean) {
-        if (!xprefs.getBoolean("restartbutton", true)) return
+    private fun insertRestartButton(menu: Menu, activity: Activity): MenuItem? {
+        if (!xprefs.getBoolean("restartbutton", true)) return null
         val iconDraw = activity.getDrawable(R.drawable.refresh)
-        iconDraw!!.setTint(if (newSettings) DesignUtils.getPrimaryTextColor() else -0x796960)
         val itemMenu = menu.add(0, 0, 0, R.string.restart_whatsapp).setIcon(iconDraw)
-        if (newSettings) {
-            itemMenu.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
-        }
         itemMenu.setOnMenuItemClickListener {
             Utils.doRestart(activity)
             true
         }
+        return itemMenu
     }
 
     @SuppressLint("DiscouragedApi", "UseCompatLoadingForDrawables", "ApplySharedPref")
-    private fun insertDNDOption(menu: Menu, activity: Activity, newSettings: Boolean) {
+    private fun insertDNDOption(menu: Menu, activity: Activity): MenuItem? {
         val dndmode = getPrivBoolean("dndmode", false)
         if (!xprefs.getBoolean("show_dndmode", false)) {
             if (getPrivBoolean("dndmode", false)) {
                 setPrivBoolean("dndmode", false)
                 Utils.doRestart(activity)
             }
-            return
+            return null
         }
         val item = menu.add(0, 0, 0, activity.getString(R.string.dnd_mode_title))
         val drawable = Utils.application
             .getDrawable(if (dndmode) R.drawable.airplane_enabled else R.drawable.airplane_disabled)
         if (drawable != null) {
-            drawable.setTint(if (newSettings) DesignUtils.getPrimaryTextColor() else -0x796960)
             item.icon = drawable
-        }
-        if (newSettings) {
-            item.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
         }
         item.setOnMenuItemClickListener {
             if (!dndmode) {
@@ -182,27 +134,24 @@ class MenuHome(classLoader: ClassLoader, preferences: SharedPreferences) :
             Utils.doRestart(activity)
             true
         }
+        return item
     }
 
-    private fun insertFreezeLastSeenOption(menu: Menu, activity: Activity, newSettings: Boolean) {
+    private fun insertFreezeLastSeenOption(menu: Menu, activity: Activity): MenuItem? {
         val freezelastseen = getPrivBoolean("freezelastseen", false)
         if (!xprefs.getBoolean("show_freezeLastSeen", true)) {
             if (freezelastseen) {
                 setPrivBoolean("freezelastseen", false)
                 Utils.doRestart(activity)
             }
-            return
+            return null
         }
 
         val item = menu.add(0, 0, 0, activity.getString(R.string.freezelastseen_title))
         val drawable = Utils.application
             .getDrawable(if (freezelastseen) R.drawable.eye_disabled else R.drawable.eye_enabled)
         if (drawable != null) {
-            drawable.setTint(if (newSettings) DesignUtils.getPrimaryTextColor() else -0x796960)
             item.icon = drawable
-        }
-        if (newSettings) {
-            item.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
         }
         item.setOnMenuItemClickListener {
             if (!freezelastseen) {
@@ -221,6 +170,7 @@ class MenuHome(classLoader: ClassLoader, preferences: SharedPreferences) :
             Utils.doRestart(activity)
             true
         }
+        return item
     }
 
     private fun hookMenu() {
@@ -232,8 +182,12 @@ class MenuHome(classLoader: ClassLoader, preferences: SharedPreferences) :
             after {
                 val menu = args[0] as Menu
                 val activity = instance as Activity
-                for (menuItem in menuItems) {
-                    menuItem.addMenu(menu, activity)
+                for ((button, onToolbar) in HomeButton.readLayout(xprefs)) {
+                    val item = menuItems[button]?.addMenu(menu, activity) ?: continue
+                    item.icon?.setTint(
+                        if (onToolbar) DesignUtils.getPrimaryTextColor() else -0x796960
+                    )
+                    if (onToolbar) item.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
                 }
             }
         }
@@ -244,15 +198,15 @@ class MenuHome(classLoader: ClassLoader, preferences: SharedPreferences) :
     }
 
     fun interface HomeMenuItem {
-        fun addMenu(menu: Menu, activity: Activity)
+        fun addMenu(menu: Menu, activity: Activity): MenuItem?
     }
 
     companion object {
-        private val menuItems = CopyOnWriteArraySet<HomeMenuItem>()
+        private val menuItems = ConcurrentHashMap<HomeButton, HomeMenuItem>()
 
         @JvmStatic
-        fun addMenuItem(homeMenuItem: HomeMenuItem) {
-            menuItems += homeMenuItem
+        fun addMenuItem(button: HomeButton, homeMenuItem: HomeMenuItem) {
+            menuItems[button] = homeMenuItem
         }
     }
 }

@@ -39,7 +39,9 @@
     <string name="restart_whatsapp">重启 WhatsApp</string>
     <string name="conversation">聊天界面</string>
     <string name="primary_color">主要颜色</string>
+    <string name="primary_color_sum">更改强调色：按钮、图标和高亮</string>
     <string name="background_color">背景颜色</string>
+    <string name="background_color_sum">更改 WhatsApp 界面和栏的背景</string>
     <string name="novaconfig">新的设置样式</string>
     <string name="novaconfig_sum">启用新的设置样式，在主页工具栏上显示个人资料照片</string>
     <string name="novofiltro">搜索功能</string>
@@ -55,7 +57,9 @@
     <string name="showbio_sum">在工具栏标题下显示你的个人简介</string>
     <string name="showbio">显示个人简介</string>
     <string name="bubble_left">左边的消息气泡</string>
+    <string name="bubble_left_sum">更改收到的消息的气泡颜色</string>
     <string name="bubble_right">右边的消息气泡</string>
+    <string name="bubble_right_sum">更改发送的消息的气泡颜色</string>
     <string name="loading">加载中</string>
     <string name="imagequality">高清品质图片</string>
     <string name="imagequality_sum">默认以高清品质发送图片</string>
@@ -147,7 +151,7 @@
     <string name="chat">聊天</string>
     <string name="change_bubble_colors">更改消息气泡颜色</string>
     <string name="change_blubble_color_sum">更改聊天界面上的消息气泡颜色</string>
-    <string name="default_color">将颜色 #00000000 设置为默认颜色</string>
+    <string name="reset_color">重置为默认颜色</string>
     <string name="enable_confirmation_to_send_sticker">发送贴图前确认</string>
     <string name="enable_confirmation_to_send_sticker_sum">发送贴图前显示对话框确认</string>
     <string name="increase_video_size_limit">Increase Video Size Limit (MB)</string>
@@ -378,8 +382,12 @@
     <string name="grant_media_read">允许读取媒体权限</string>
     <string name="grant_reading_of_contacts">允许读取通讯录</string>
     <string name="local_download">本地下载</string>
-    <string name="show_menu_buttons_as_icons">以图标形式显示菜单按钮</string>
-    <string name="show_menu_buttons_as_icons_sum">在主页工具栏上以图标形式显示菜单按钮，以方便访问</string>
+    <string name="home_buttons">整理主页按钮</string>
+    <string name="home_buttons_sum">选择按钮的顺序以及保留在顶部栏的按钮</string>
+    <string name="home_buttons_message">拖动可更改顺序。开启要保留在顶部栏的按钮，其余按钮会移到菜单中。</string>
+    <string name="home_buttons_toolbar">在顶部栏</string>
+    <string name="home_buttons_menu">在菜单中</string>
+    <string name="home_buttons_empty">没有已启用的按钮。请至少启用一个再进行整理。</string>
     <string name="starting_cache">在 WhatsApp 中启动 Hook 缓存。这可能需要一段时间。</string>
     <string name="bridge_error">Bridge Failed: Enable System Framework in Lsposed and reboot device</string>
     <string name="disable_battery_optimization">禁用电池优化</string>
@@ -396,6 +404,12 @@
     <string name="custom_privacy_per_contact_sum">在联系人详情界面上添加自定义隐私设置按钮</string>
     <string name="transcription_provider">Transcription Provider</string>
     <string name="transcription_provider_sum">Choose the AI service for audio transcription</string>
+    <string name="auto_transcription">自动转录</string>
+    <string name="auto_transcription_sum">语音消息下载或发送后立即转录。每段音频都会发送给所选的服务商，并消耗你的 API 配额</string>
+    <string name="transcription_failed">转录失败：%s</string>
+    <string name="transcription_invalid_api_key">API 密钥无效。请在 WAE 设置中检查转录密钥。</string>
+    <string name="transcription_network_error">网络错误</string>
+    <string name="transcription_timeout_error">服务器响应时间过长</string>
     <string name="assemblyai">启用 AssemblyAI</string>
     <string name="assemblyai_sum">使用 AssemblyAI 替换 Whatsapp 默认的语音转文字</string>
     <string name="assemblyai_key">AssemblyAI API 密钥</string>
@@ -439,6 +453,7 @@
     <string name="view_seen_tick">View Seen Tick</string>
     <string name="view_seen_tick_sum">Show an icon if the message view was sent to the recipient or unique view was seen</string>
     <string name="text_color">Text Color</string>
+    <string name="text_color_sum">更改 WhatsApp 文字的颜色</string>
     <string name="disable_the_proximity_sensor">Disable Screen off on proximity sensor</string>
     <string name="disable_the_proximity_sensor_sum">Disable Screen off on proximity sensor to the whole WhatsApp</string>
     <string name="disable_status_in_the_profile_photo">Disable Status in the profile photo</string>
@@ -546,7 +561,9 @@
     <string name="native_floating_navigation">原生悬浮导航栏</string>
     <string name="native_floating_navigation_sum">启用 WhatsApp 仍在逐步推出的原生悬浮底部导航栏（Android 11+）</string>
     <string name="native_floating_navigation_bg_color">背景颜色</string>
+    <string name="native_floating_navigation_bg_color_sum">更改悬浮栏的背景</string>
     <string name="native_floating_navigation_selection_color">选中颜色</string>
+    <string name="native_floating_navigation_selection_color_sum">更改悬浮栏中所选标签的高亮颜色</string>
     <string name="plugin_loading_starting">更新后正在准备功能…</string>
     <string name="plugin_loading_progress">正在准备功能… %1$d/%2$d</string>
     <string name="plugin_loading_channel">功能加载</string>

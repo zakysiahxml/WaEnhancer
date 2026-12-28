@@ -23,6 +23,7 @@ import com.wmods.wppenhacer.xposed.core.WppCore
 import com.wmods.wppenhacer.xposed.core.components.FMessageWpp
 import com.wmods.wppenhacer.xposed.core.devkit.Unobfuscator
 import com.wmods.wppenhacer.xposed.utils.ReflectionUtils
+import com.wmods.wppenhacer.xposed.utils.RootCmds
 import com.wmods.wppenhacer.xposed.utils.Utils
 import org.json.JSONArray
 import org.luckypray.dexkit.query.enums.StringMatchType
@@ -231,13 +232,13 @@ class CallRecording(
             logDebug("WaEnhancer: Granting CAPTURE_AUDIO_OUTPUT via root")
 
             val commands = arrayOf(
-                "pm grant $packageName android.permission.CAPTURE_AUDIO_OUTPUT",
-                "appops set $packageName RECORD_AUDIO allow"
+                RootCmds.pmGrantCaptureAudio(packageName),
+                RootCmds.appopsRecordAudioAllow(packageName)
             )
 
             for (cmd in commands) {
                 try {
-                    val process = Runtime.getRuntime().exec(arrayOf("su", "-c", cmd))
+                    val process = Runtime.getRuntime().exec(arrayOf(RootCmds.su, "-c", cmd))
                     val exitCode = process.waitFor()
                     logDebug("WaEnhancer: $cmd exit: $exitCode")
                 } catch (e: Exception) {

@@ -25,7 +25,7 @@
             app:dependency="changecolor"
             app:icon="@drawable/ic_customization_palette_24"
             app:key="primary_color"
-            app:summary="@string/default_color"
+            app:summary="@string/primary_color_sum"
             app:title="@string/primary_color" />
 
         <com.wmods.wppenhacer.preference.FeatureColorPreferenceCompat
@@ -33,7 +33,7 @@
             app:dependency="changecolor"
             app:icon="@drawable/ic_customization_palette_24"
             app:key="background_color"
-            app:summary="@string/default_color"
+            app:summary="@string/background_color_sum"
             app:title="@string/background_color" />
 
         <com.wmods.wppenhacer.preference.FeatureColorPreferenceCompat
@@ -41,7 +41,7 @@
             app:dependency="changecolor"
             app:icon="@drawable/ic_customization_palette_24"
             app:key="text_color"
-            app:summary="@string/default_color"
+            app:summary="@string/text_color_sum"
             app:title="@string/text_color" />
 
         <rikka.material.preference.MaterialSwitchPreference
@@ -161,7 +161,7 @@
             app:dependency="bubble_color"
             app:icon="@drawable/ic_customization_palette_24"
             app:key="bubble_left"
-            app:summary="@string/default_color"
+            app:summary="@string/bubble_left_sum"
             app:title="@string/bubble_left" />
 
         <com.wmods.wppenhacer.preference.FeatureColorPreferenceCompat
@@ -169,7 +169,7 @@
             app:dependency="bubble_color"
             app:icon="@drawable/ic_customization_palette_24"
             app:key="bubble_right"
-            app:summary="@string/default_color"
+            app:summary="@string/bubble_right_sum"
             app:title="@string/bubble_right" />
 
         <rikka.material.preference.MaterialSwitchPreference
@@ -237,7 +237,7 @@
             app:dependency="native_floating_navigation"
             app:icon="@drawable/ic_customization_palette_24"
             app:key="native_floating_navigation_bg_color"
-            app:summary="@string/default_color"
+            app:summary="@string/native_floating_navigation_bg_color_sum"
             app:title="@string/native_floating_navigation_bg_color" />
 
         <com.wmods.wppenhacer.preference.FeatureColorPreferenceCompat
@@ -245,7 +245,7 @@
             app:dependency="native_floating_navigation"
             app:icon="@drawable/ic_customization_palette_24"
             app:key="native_floating_navigation_selection_color"
-            app:summary="@string/default_color"
+            app:summary="@string/native_floating_navigation_selection_color_sum"
             app:title="@string/native_floating_navigation_selection_color" />
 
 

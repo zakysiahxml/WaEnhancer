@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.database.sqlite.SQLiteDatabase
 import com.topjohnwu.superuser.Shell
 import com.wmods.wppenhacer.R
+import com.wmods.wppenhacer.xposed.utils.RootCmds
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -12,11 +13,11 @@ import java.util.regex.Pattern
 
 object RootDiagnostics {
 
-    private const val SEPOLICY_LOG_PATH = "/data/adb/lspd/log/verbose*.log"
-    private const val HMA_CONFIG_GLOB = "/data/misc/hide_my_applist*/config.json"
-    private const val HMA_ZYGISK_PATH = "/data/adb/modules/hma_oss_zygisk"
-    private const val LSP_CONFIG_DB = "/data/adb/lspd/config/modules_config.db"
-    private const val LSP_LOG_GLOB = "/data/adb/lspd/log/*.log"
+    private val SEPOLICY_LOG_PATH get() = RootCmds.sepolicyLogPath
+    private val HMA_CONFIG_GLOB get() = RootCmds.hmaConfigGlob
+    private val HMA_ZYGISK_PATH get() = RootCmds.hmaZygiskPath
+    private val LSP_CONFIG_DB get() = RootCmds.lspConfigDb
+    private val LSP_LOG_GLOB get() = RootCmds.lspLogGlob
 
     private const val SEPOLICY_REGEX = "sepolicy"
     private const val ISSUE_REGEX = "error|invalid|failed|not loaded properly"
@@ -73,14 +74,14 @@ object RootDiagnostics {
      * has to be restarted for the change to take effect.
      */
     fun fixHideMyAppList(context: Context, callback: Callback): FixResult {
-        val configPath = Shell.cmd("ls -d $HMA_CONFIG_GLOB 2>/dev/null").exec()
+        val configPath = Shell.cmd(RootCmds.lsDirNull(HMA_CONFIG_GLOB)).exec()
             .out.firstOrNull { it.isNotBlank() }?.trim()
         if (configPath == null) {
             callback.onLog(LogEntry(context.getString(R.string.diag_hma_not_found), LogType.ERROR))
             return FixResult.FAILED
         }
 
-        val original = Shell.cmd("cat $configPath").exec()
+        val original = Shell.cmd(RootCmds.cat(configPath)).exec()
         val config = try {
             if (!original.isSuccess) throw IllegalStateException("cat failed")
             JSONObject(original.out.joinToString("\n"))
@@ -133,15 +134,15 @@ object RootDiagnostics {
 
             // Overwrite in place (cat >) to keep the owner, mode and SELinux context of the file
             val write = Shell.cmd(
-                "cp -p $configPath $backupPath",
-                "cat ${tmpFile.absolutePath} > $configPath"
+                RootCmds.cpPreserve(configPath, backupPath),
+                RootCmds.catTo(tmpFile.absolutePath, configPath)
             ).exec()
-            val written = Shell.cmd("cat $configPath").exec()
+            val written = Shell.cmd(RootCmds.cat(configPath)).exec()
             val valid = write.isSuccess && written.isSuccess && runCatching {
                 JSONObject(written.out.joinToString("\n"))
             }.isSuccess
             if (!valid) {
-                Shell.cmd("cat $backupPath > $configPath").exec()
+                Shell.cmd(RootCmds.catTo(backupPath, configPath)).exec()
                 callback.onLog(LogEntry(context.getString(R.string.diag_hma_fix_failed), LogType.ERROR))
                 return FixResult.FAILED
             }
@@ -161,7 +162,7 @@ object RootDiagnostics {
     }
 
     fun rebootDevice() {
-        Shell.cmd("am start -a android.intent.action.REBOOT || svc power reboot").submit()
+        Shell.cmd(RootCmds.reboot).submit()
     }
 
     /**
@@ -230,8 +231,8 @@ object RootDiagnostics {
 
         var failed = false
         listed.forEach { pkg ->
-            if (Shell.cmd("magisk --denylist rm $pkg").exec().isSuccess) {
-                Shell.cmd("am force-stop $pkg").exec()
+            if (Shell.cmd(RootCmds.magiskDenylistRm(pkg)).exec().isSuccess) {
+                Shell.cmd(RootCmds.amForceStop(pkg)).exec()
                 callback.onLog(LogEntry("- $pkg", LogType.SUCCESS))
             } else {
                 failed = true
@@ -244,7 +245,7 @@ object RootDiagnostics {
         callback.onLog(LogEntry(""))
         callback.onLog(LogEntry(context.getString(R.string.diag_sepolicy_checking)))
 
-        val logs = Shell.cmd("ls $SEPOLICY_LOG_PATH 2>/dev/null").exec()
+        val logs = Shell.cmd(RootCmds.lsNull(SEPOLICY_LOG_PATH)).exec()
         if (!logs.isSuccess || logs.out.isEmpty()) {
             callback.onLog(
                 LogEntry(
@@ -256,7 +257,7 @@ object RootDiagnostics {
         }
 
         val foundLine = Shell.cmd(
-            "grep -ihE '$SEPOLICY_REGEX' $SEPOLICY_LOG_PATH 2>/dev/null | grep -iE '$ISSUE_REGEX' | head -n 1"
+            RootCmds.grepSepolicy(SEPOLICY_REGEX, SEPOLICY_LOG_PATH, ISSUE_REGEX)
         ).exec().out.firstOrNull { it.isNotBlank() }
 
         if (foundLine == null) {
@@ -280,14 +281,14 @@ object RootDiagnostics {
     }
 
     private fun isMagiskInstalled(): Boolean =
-        Shell.cmd("magisk -v 2>/dev/null").exec().out.any { it.contains("MAGISK", true) }
+        Shell.cmd(RootCmds.magiskVersion).exec().out.any { it.contains("MAGISK", true) }
 
     /**
      * Installed WhatsApp packages that have any process on the Magisk DenyList, or null when the
      * list could not be read.
      */
     private fun getDenylistedWhatsappPackages(context: Context): List<String>? {
-        val result = Shell.cmd("magisk --denylist ls").exec()
+        val result = Shell.cmd(RootCmds.magiskDenylistLs).exec()
         if (!result.isSuccess) return null
         // Each line is "package|process"
         val listed = result.out.map { it.substringBefore('|').trim() }.toSet()
@@ -303,13 +304,13 @@ object RootDiagnostics {
 
         // Magisk only logs "[process] is on the denylist" when the DenyList is enforced
         val logLines = Shell.cmd(
-            "grep -hF 'is on the denylist' $LSP_LOG_GLOB 2>/dev/null | grep -F 'com.whatsapp' | tail -n 200"
+            RootCmds.grepDenylist(LSP_LOG_GLOB)
         ).exec().out.filter { line ->
             val matcher = DENYLIST_LOG_PATTERN.matcher(line)
             matcher.find() && matcher.group(1)!!.substringBefore(':') in installedTargets
         }
 
-        val enforced = Shell.cmd("magisk --denylist status").exec().isSuccess
+        val enforced = Shell.cmd(RootCmds.magiskDenylistStatus).exec().isSuccess
         val listed = getDenylistedWhatsappPackages(context)
         val blocked = if (listed != null) {
             if (enforced) listed else emptyList()
@@ -348,7 +349,7 @@ object RootDiagnostics {
             return
         }
 
-        val result = Shell.cmd("cat $HMA_CONFIG_GLOB").exec()
+        val result = Shell.cmd(RootCmds.cat(HMA_CONFIG_GLOB)).exec()
         if (!result.isSuccess || result.out.isEmpty()) {
             callback.onLog(
                 LogEntry(
@@ -399,7 +400,7 @@ object RootDiagnostics {
     private fun isHmaActive(context: Context, callback: Callback): Boolean {
         // Zygisk variant
         val zygiskResult = Shell.cmd(
-            "[ -d $HMA_ZYGISK_PATH ] && [ ! -f $HMA_ZYGISK_PATH/disable ] && echo active"
+            RootCmds.hmaZygiskCheck(HMA_ZYGISK_PATH)
         ).exec()
         if (zygiskResult.out.any { it == "active" }) {
             callback.onLog(
@@ -412,7 +413,7 @@ object RootDiagnostics {
         }
 
         // LSPosed variant
-        val lspResult = Shell.cmd("[ -f $LSP_CONFIG_DB ] && echo exists").exec()
+        val lspResult = Shell.cmd(RootCmds.fileExistsEcho(LSP_CONFIG_DB)).exec()
         if (lspResult.out.any { it == "exists" }) {
             val cacheFile = File(context.cacheDir, "hma_lsposed_config.db")
             val walFile = File(context.cacheDir, "hma_lsposed_config.db-wal")
@@ -422,11 +423,13 @@ object RootDiagnostics {
             listOf(cacheFile, walFile, shmFile, journalFile).forEach { it.delete() }
 
             Shell.cmd(
-                "cp $LSP_CONFIG_DB ${cacheFile.absolutePath} && " +
-                        "cp $LSP_CONFIG_DB-wal ${walFile.absolutePath} 2>/dev/null; " +
-                        "cp $LSP_CONFIG_DB-shm ${shmFile.absolutePath} 2>/dev/null; " +
-                        "cp $LSP_CONFIG_DB-journal ${journalFile.absolutePath} 2>/dev/null; " +
-                        "chmod 777 ${cacheFile.absolutePath} ${walFile.absolutePath} ${shmFile.absolutePath} ${journalFile.absolutePath} 2>/dev/null"
+                RootCmds.lspDbCopy(
+                    LSP_CONFIG_DB,
+                    cacheFile.absolutePath,
+                    walFile.absolutePath,
+                    shmFile.absolutePath,
+                    journalFile.absolutePath
+                )
             ).exec()
 
             if (cacheFile.exists() && isHmaInLsposedDb(cacheFile)) {

@@ -264,8 +264,7 @@ class AntiRevoke(loader: ClassLoader, preferences: SharedPreferences) :
                 val fMessage = FMessageWpp(fMessageObj)
                 val messageKey = fMessage.key
                 val deviceJid = fMessage.deviceJid
-                val messageId =
-                    ReflectionUtils.getObjectField(fMessage.getObject(), "A01") as? String
+                val messageId = revokeTargetId(fMessage.getObject())
                 if (messageId.isNullOrEmpty()) return@before
 
                 val shouldIntercept = if (messageKey.remoteJid.isGroup) {
@@ -323,6 +322,21 @@ class AntiRevoke(loader: ClassLoader, preferences: SharedPreferences) :
                 }
             }
         }
+    }
+
+    private fun revokeTargetId(revoke: Any): String? {
+        var cls: Class<*>? = revoke.javaClass
+        while (cls != null && cls != FMessageWpp.TYPE) {
+            val field = cls.declaredFields.firstOrNull {
+                it.type == String::class.java && !Modifier.isStatic(it.modifiers)
+            }
+            if (field != null) {
+                field.isAccessible = true
+                return field.get(revoke) as String?
+            }
+            cls = cls.superclass
+        }
+        return null
     }
 
     private fun bindRevokedMessageUI(
@@ -530,7 +544,7 @@ class AntiRevoke(loader: ClassLoader, preferences: SharedPreferences) :
         when (antirevokeValue) {
             1 -> decorateDateText(dateTextView)
 
-            2 -> {
+            else -> {
                 val drawable = Utils.application.getDrawable(R.drawable.deleted) ?: return
                 drawable.setBounds(0, 0, drawable.intrinsicWidth, drawable.intrinsicHeight)
                 val drawables = dateTextView.compoundDrawables

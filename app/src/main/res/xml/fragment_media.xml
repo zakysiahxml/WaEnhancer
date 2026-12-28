@@ -162,6 +162,12 @@
             app:summary="@string/audio_transcription_sum"
             app:title="@string/audio_transcription" />
 
+        <rikka.material.preference.MaterialSwitchPreference
+            android:dependency="audio_transcription"
+            app:key="auto_transcription"
+            app:summary="@string/auto_transcription_sum"
+            app:title="@string/auto_transcription" />
+
         <ListPreference
             android:dependency="audio_transcription"
             android:defaultValue="assemblyai"

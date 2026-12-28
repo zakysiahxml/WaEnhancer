@@ -39,7 +39,9 @@
     <string name="restart_whatsapp">Riavvia WhatsApp</string>
     <string name="conversation">Conversazione</string>
     <string name="primary_color">Colore primario</string>
+    <string name="primary_color_sum">Cambia il colore di risalto: pulsanti, icone ed evidenziazioni</string>
     <string name="background_color">Colore di sfondo</string>
+    <string name="background_color_sum">Cambia lo sfondo delle schermate e delle barre di WhatsApp</string>
     <string name="novaconfig">Nuovo stile Impostazioni</string>
     <string name="novaconfig_sum">Abilita il nuovo stile delle impostazioni, con la foto del profilo sulla barra degli strumenti della Home</string>
     <string name="novofiltro">Funzioni di ricerca</string>
@@ -55,7 +57,9 @@
     <string name="showbio_sum">Mostra la tua biografia sotto il titolo nella Home</string>
     <string name="showbio">Mostra Biografia</string>
     <string name="bubble_left">Bolla sinistra</string>
+    <string name="bubble_left_sum">Cambia il colore della bolla dei messaggi ricevuti</string>
     <string name="bubble_right">Bolla destra</string>
+    <string name="bubble_right_sum">Cambia il colore della bolla dei messaggi inviati</string>
     <string name="loading">Caricamento</string>
     <string name="imagequality">Immagini in qualità HD</string>
     <string name="imagequality_sum">Invia immagini in qualità HD per impostazione predefinita</string>
@@ -147,7 +151,7 @@
     <string name="chat">Chat</string>
     <string name="change_bubble_colors">Cambia colori bolla</string>
     <string name="change_blubble_color_sum">Cambia il colore della bolla nella schermata delle conversazioni</string>
-    <string name="default_color">Imposta il colore #00000000 come predefinito</string>
+    <string name="reset_color">Ripristina colore predefinito</string>
     <string name="enable_confirmation_to_send_sticker">Conferma prima di inviare sticker</string>
     <string name="enable_confirmation_to_send_sticker_sum">Mostra una finestra di dialogo prima di inviare gli sticker</string>
     <string name="increase_video_size_limit">Aumenta Limite Dimensione Video (MB)</string>
@@ -381,8 +385,12 @@
     <string name="grant_media_read">Concedi la lettura dei media</string>
     <string name="grant_reading_of_contacts">Concedi la lettura dei Contatti</string>
     <string name="local_download">Percorso di download</string>
-    <string name="show_menu_buttons_as_icons">Mostra pulsanti menù come icone</string>
-    <string name="show_menu_buttons_as_icons_sum">Mostra i pulsanti del menù come icone nella parte superiore della Home, per un facile accesso</string>
+    <string name="home_buttons">Organizza i pulsanti della Home</string>
+    <string name="home_buttons_sum">Scegli l\'ordine dei pulsanti e quali restano nella barra superiore</string>
+    <string name="home_buttons_message">Trascina per cambiare l\'ordine. Attiva i pulsanti da tenere nella barra superiore; gli altri vanno nel menù.</string>
+    <string name="home_buttons_toolbar">Nella barra superiore</string>
+    <string name="home_buttons_menu">Nel menù</string>
+    <string name="home_buttons_empty">Nessun pulsante è attivo. Attivane almeno uno per organizzarli.</string>
     <string name="starting_cache">Avvio hook cache in WhatsApp. Potrebbe volerci un po\' di tempo.</string>
     <string name="bridge_error">Bridge non riuscito: Abilita il framework di sistema in LSPosed e riavvia il dispositivo</string>
     <string name="disable_battery_optimization">Disabilita Ottimizzazione Batteria</string>
@@ -399,6 +407,12 @@
     <string name="custom_privacy_per_contact_sum">Attiva nella schermata delle informazioni del contatto il pulsante Privacy personalizzata</string>
     <string name="transcription_provider">Fornitore di Trascrizione</string>
     <string name="transcription_provider_sum">Scegli il servizio AI per la trascrizione audio</string>
+    <string name="auto_transcription">Trascrizione automatica</string>
+    <string name="auto_transcription_sum">Trascrive ogni messaggio vocale appena viene scaricato o inviato. Ogni audio viene inviato al provider selezionato e consuma la tua quota API</string>
+    <string name="transcription_failed">Trascrizione non riuscita: %s</string>
+    <string name="transcription_invalid_api_key">Chiave API non valida. Controlla la chiave di trascrizione nelle impostazioni di WAE.</string>
+    <string name="transcription_network_error">errore di rete</string>
+    <string name="transcription_timeout_error">il server ha impiegato troppo tempo a rispondere</string>
     <string name="assemblyai">Abilita AssemblyAI</string>
     <string name="assemblyai_sum">Sostituisce la trascrizione predefinita di WhatsApp con AssemblyAI</string>
     <string name="assemblyai_key">Chiave API AssemblyAI</string>
@@ -442,6 +456,7 @@
     <string name="view_seen_tick">Visualizza Spunte Visto</string>
     <string name="view_seen_tick_sum">Mostra un\'icona se la vista del messaggio è stata inviata al destinatario o è stata visualizzata una vista univoca</string>
     <string name="text_color">Colore Testo</string>
+    <string name="text_color_sum">Cambia il colore dei testi di WhatsApp</string>
     <string name="disable_the_proximity_sensor">Disattiva lo spegnimento dello schermo tramite sensore di prossimità</string>
     <string name="disable_the_proximity_sensor_sum">Disattivare lo spegnimento dello schermo tramite sensore di prossimità su tutto WhatsApp</string>
     <string name="disable_status_in_the_profile_photo">Disabilita lo Stato nella foto del profilo</string>
@@ -549,7 +564,9 @@
     <string name="native_floating_navigation">Navigazione flottante nativa</string>
     <string name="native_floating_navigation_sum">Attiva la barra inferiore flottante di WhatsApp, ancora in fase di rilascio (Android 11+)</string>
     <string name="native_floating_navigation_bg_color">Colore di sfondo</string>
+    <string name="native_floating_navigation_bg_color_sum">Cambia lo sfondo della barra flottante</string>
     <string name="native_floating_navigation_selection_color">Colore di selezione</string>
+    <string name="native_floating_navigation_selection_color_sum">Cambia l\'evidenziazione della scheda selezionata nella barra flottante</string>
     <string name="plugin_loading_starting">Preparazione delle funzioni dopo un aggiornamento…</string>
     <string name="plugin_loading_progress">Preparazione delle funzioni… %1$d/%2$d</string>
     <string name="plugin_loading_channel">Caricamento funzioni</string>

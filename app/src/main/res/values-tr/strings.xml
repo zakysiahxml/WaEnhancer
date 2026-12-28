@@ -39,7 +39,9 @@
     <string name="restart_whatsapp">WhatsApp\'ı yeniden başlat</string>
     <string name="conversation">Sohbet ekranı</string>
     <string name="primary_color">Ana renk</string>
+    <string name="primary_color_sum">Vurgu rengini değiştirir: düğmeler, simgeler ve vurgular</string>
     <string name="background_color">Arka plan rengi</string>
+    <string name="background_color_sum">WhatsApp ekranlarının ve çubuklarının arka planını değiştirir</string>
     <string name="novaconfig">Yeni ayarlar stili</string>
     <string name="novaconfig_sum">Ana ekran araç çubuğunda profil fotoğrafı bulunan yeni ayarlar stilini etkinleştir</string>
     <string name="novofiltro">Arama işlevleri</string>
@@ -55,7 +57,9 @@
     <string name="showbio_sum">Araç çubuğu başlığının altında Hakkımda bilgisini göster</string>
     <string name="showbio">Hakkımda bilgisini göster</string>
     <string name="bubble_left">Sol baloncuk</string>
+    <string name="bubble_left_sum">Alınan mesajların baloncuk rengini değiştirir</string>
     <string name="bubble_right">Sağ baloncuk</string>
+    <string name="bubble_right_sum">Gönderilen mesajların baloncuk rengini değiştirir</string>
     <string name="loading">Yükleniyor</string>
     <string name="imagequality">HD kalitesinde fotoğraflar</string>
     <string name="imagequality_sum">Fotoğrafları varsayılan olarak HD kalitesinde gönder</string>
@@ -147,7 +151,7 @@
     <string name="chat">Sohbet</string>
     <string name="change_bubble_colors">Baloncuk renklerini değiştir</string>
     <string name="change_blubble_color_sum">Sohbet ekranında baloncuk rengini değiştir</string>
-    <string name="default_color">Varsayılan renk için #00000000 rengini ayarlayın</string>
+    <string name="reset_color">Varsayılan renge sıfırla</string>
     <string name="enable_confirmation_to_send_sticker">Çıkartma göndermeden önce onay</string>
     <string name="enable_confirmation_to_send_sticker_sum">Çıkartma göndermeden önce onay penceresi göster</string>
     <string name="increase_video_size_limit">Video boyut sınırını artır (MB)</string>
@@ -381,8 +385,12 @@
     <string name="grant_media_read">Medya Okuma Yetkisi Ver</string>
     <string name="grant_reading_of_contacts">Kişileri Okuma İzni Ver</string>
     <string name="local_download">Yerel İndirme</string>
-    <string name="show_menu_buttons_as_icons">Menü düğmelerini simge olarak göster</string>
-    <string name="show_menu_buttons_as_icons_sum">Kolay erişim için ana ekrandaki menü düğmelerini simge olarak gösterir</string>
+    <string name="home_buttons">Ana ekran düğmelerini düzenle</string>
+    <string name="home_buttons_sum">Düğmelerin sırasını ve hangilerinin üst çubukta kalacağını seçin</string>
+    <string name="home_buttons_message">Sırayı değiştirmek için sürükleyin. Üst çubukta kalacak düğmeleri açın; diğerleri menüye gider.</string>
+    <string name="home_buttons_toolbar">Üst çubukta</string>
+    <string name="home_buttons_menu">Menüde</string>
+    <string name="home_buttons_empty">Etkin düğme yok. Düzenlemek için en az birini etkinleştirin.</string>
     <string name="starting_cache">WhatsApp\'ta kanca önbelleği başlatılıyor. Bu biraz zaman alabilir.</string>
     <string name="bridge_error">Köprü hatası: LSPosed\'te Sistem Çerçevesini etkinleştirin ve cihazı yeniden başlatın</string>
     <string name="disable_battery_optimization">Pil Optimizasyonunu Devre Dışı Bırak</string>
@@ -399,6 +407,12 @@
     <string name="custom_privacy_per_contact_sum">Kişi bilgileri ekranında özel gizlilik düğmesini etkinleştirin</string>
     <string name="transcription_provider">Transkript Sağlayıcısı</string>
     <string name="transcription_provider_sum">Sesli mesaj transkripti için Yapay Zeka servisini seçin</string>
+    <string name="auto_transcription">Otomatik transkript</string>
+    <string name="auto_transcription_sum">Her sesli mesajı indirilir indirilmez veya gönderilir gönderilmez yazıya dök. Her ses seçilen sağlayıcıya gönderilir ve API kotanızı kullanır</string>
+    <string name="transcription_failed">Transkripsiyon başarısız: %s</string>
+    <string name="transcription_invalid_api_key">Geçersiz API anahtarı. WAE ayarlarındaki transkripsiyon anahtarını kontrol edin.</string>
+    <string name="transcription_network_error">ağ hatası</string>
+    <string name="transcription_timeout_error">sunucunun yanıt vermesi çok uzun sürdü</string>
     <string name="assemblyai">AssemblyAI\'yi Etkinleştir</string>
     <string name="assemblyai_sum">Varsayılan WhatsApp transkripsiyonunu AssemblyAI ile değiştirir</string>
     <string name="assemblyai_key">AssemblyAI API Anahtarı</string>
@@ -442,6 +456,7 @@
     <string name="view_seen_tick">Görüldü Tiki</string>
     <string name="view_seen_tick_sum">Mesaj gönderildi veya görüldü durumunda ikon göster</string>
     <string name="text_color">Metin Rengi</string>
+    <string name="text_color_sum">WhatsApp metinlerinin rengini değiştirir</string>
     <string name="disable_the_proximity_sensor">Yakınlık sensöründe ekran kapatmayı devre dışı bırak</string>
     <string name="disable_the_proximity_sensor_sum">Yakınlık sensöründe ekran kapatma özelliğini WhatsApp\'ın tamamında devre dışı bırakın</string>
     <string name="disable_status_in_the_profile_photo">Profil fotoğrafındaki Durumu devre dışı bırak</string>
@@ -549,7 +564,9 @@
     <string name="native_floating_navigation">Yerel kayan gezinme</string>
     <string name="native_floating_navigation_sum">WhatsApp\'ın hâlâ kullanıma sunulan kendi kayan alt çubuğunu açar (Android 11+)</string>
     <string name="native_floating_navigation_bg_color">Arka plan rengi</string>
+    <string name="native_floating_navigation_bg_color_sum">Kayan çubuğun arka planını değiştirir</string>
     <string name="native_floating_navigation_selection_color">Seçim rengi</string>
+    <string name="native_floating_navigation_selection_color_sum">Kayan çubukta seçili sekmenin vurgusunu değiştirir</string>
     <string name="plugin_loading_starting">Güncellemeden sonra özellikler hazırlanıyor…</string>
     <string name="plugin_loading_progress">Özellikler hazırlanıyor… %1$d/%2$d</string>
     <string name="plugin_loading_channel">Özellik yükleme</string>

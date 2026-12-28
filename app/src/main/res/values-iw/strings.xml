@@ -39,7 +39,9 @@
     <string name="restart_whatsapp">הפעל מחדש את ווצאפ</string>
     <string name="conversation">מסך שיחה</string>
     <string name="primary_color">צבעי יסוד</string>
+    <string name="primary_color_sum">משנה את צבע ההדגשה: כפתורים, סמלים והדגשות</string>
     <string name="background_color">צבע רקע</string>
+    <string name="background_color_sum">משנה את הרקע של המסכים והסרגלים בוואטסאפ</string>
     <string name="novaconfig">סגנון הגדרות חדש</string>
     <string name="novaconfig_sum">אפשר את סגנון ההגדרות החדש, עם תמונת פרופיל במסך הבית</string>
     <string name="novofiltro">פונקציית החיפוש</string>
@@ -55,7 +57,9 @@
     <string name="showbio_sum">הצג את האודות שלך בחלק התחתון של מסך הבית</string>
     <string name="showbio">הצג ביוגרפיה</string>
     <string name="bubble_left">בועה שמאל</string>
+    <string name="bubble_left_sum">משנה את צבע הבועה של הודעות שהתקבלו</string>
     <string name="bubble_right">בועה ימין</string>
+    <string name="bubble_right_sum">משנה את צבע הבועה של הודעות שנשלחו</string>
     <string name="loading">טוען</string>
     <string name="imagequality">תמונות באיכות HD</string>
     <string name="imagequality_sum">שלח תמונות באיכות HD, כברירת מחדל</string>
@@ -148,7 +152,7 @@
     <string name="chat">צ\'אטים</string>
     <string name="change_bubble_colors">שנה את צבע ההודעה</string>
     <string name="change_blubble_color_sum">שנה את צבעי ההודעות במסך השיחה</string>
-    <string name="default_color">הגדר את צבע #00000000 לצבע ברירת מחדל</string>
+    <string name="reset_color">איפוס לצבע ברירת המחדל</string>
     <string name="enable_confirmation_to_send_sticker">בקש אישור לפני שליחת מדבקה</string>
     <string name="enable_confirmation_to_send_sticker_sum">הצג הודעה אזהרה לפני שליחת המדבקה</string>
     <string name="increase_video_size_limit">הגדל את מגבלת גודל הסרטון (MB)</string>
@@ -383,8 +387,12 @@
     <string name="grant_media_read">קריאת מדיה</string>
     <string name="grant_reading_of_contacts">הענק קריאת אנשי קשר</string>
     <string name="local_download">הורדה מקומית</string>
-    <string name="show_menu_buttons_as_icons">הצג כפתורי תפריט כסמלים</string>
-    <string name="show_menu_buttons_as_icons_sum">מציג לחצני תפריט במסך הבית כסמלים</string>
+    <string name="home_buttons">סידור כפתורי מסך הבית</string>
+    <string name="home_buttons_sum">בחר את סדר הכפתורים ואילו מהם יישארו בסרגל העליון</string>
+    <string name="home_buttons_message">גרור כדי לשנות את הסדר. הפעל את הכפתורים שיישארו בסרגל העליון; האחרים יעברו לתפריט.</string>
+    <string name="home_buttons_toolbar">בסרגל העליון</string>
+    <string name="home_buttons_menu">בתפריט</string>
+    <string name="home_buttons_empty">אין כפתורים מופעלים. הפעל לפחות אחד כדי לסדר אותם.</string>
     <string name="starting_cache">הפעלת מטמון בוואטסאפ. זה עשוי לקחת זמן.</string>
     <string name="bridge_error">הפעולה נכשלה: הפעל את מסגרת המערכת ב-Lsposed ואתחל את הטלפון מחדש</string>
     <string name="disable_battery_optimization">השבת את אופטימיזציית הסוללה</string>
@@ -401,6 +409,12 @@
     <string name="custom_privacy_per_contact_sum">הפעל את לחצן הפרטיות המותאמת אישית</string>
     <string name="transcription_provider">ספק התמלול</string>
     <string name="transcription_provider_sum">בחרו שירות AI לתמלול אודיו</string>
+    <string name="auto_transcription">תמלול אוטומטי</string>
+    <string name="auto_transcription_sum">תמלול כל הודעה קולית מיד לאחר הורדתה או שליחתה. כל הקלטה נשלחת לספק שנבחר ומשתמשת במכסת ה-API שלך</string>
+    <string name="transcription_failed">התמלול נכשל: %s</string>
+    <string name="transcription_invalid_api_key">מפתח API לא תקין. בדוק את מפתח התמלול בהגדרות WAE.</string>
+    <string name="transcription_network_error">שגיאת רשת</string>
+    <string name="transcription_timeout_error">השרת לקח יותר מדי זמן להגיב</string>
     <string name="assemblyai">הפעל את AssemblyAI</string>
     <string name="assemblyai_sum">מחליף את ברירת המחדל של התמלול ב-AssemblyAI</string>
     <string name="assemblyai_key">מפתח ה-API של AssemblyAI</string>
@@ -444,6 +458,7 @@
     <string name="view_seen_tick">צפייה נראית טיק</string>
     <string name="view_seen_tick_sum">הצג סמל אם תצוגת ההודעה נשלחה לנמען או שנראתה תצוגה ייחודית</string>
     <string name="text_color">צבע טקסט</string>
+    <string name="text_color_sum">משנה את צבע הטקסטים בוואטסאפ</string>
     <string name="disable_the_proximity_sensor">השבתת מסך כבוי בחיישן הקרבה</string>
     <string name="disable_the_proximity_sensor_sum">השבתת מסך כיבוי על חיישן קרבה בכל הוואטסאפ</string>
     <string name="disable_status_in_the_profile_photo">השבתת סטטוס בתמונת הפרופיל</string>
@@ -551,7 +566,9 @@
     <string name="native_floating_navigation">ניווט צף מקורי</string>
     <string name="native_floating_navigation_sum">הפעלת סרגל הניווט התחתון הצף של וואטסאפ, שעדיין בהפצה (אנדרואיד 11+)</string>
     <string name="native_floating_navigation_bg_color">צבע רקע</string>
+    <string name="native_floating_navigation_bg_color_sum">משנה את הרקע של הסרגל הצף</string>
     <string name="native_floating_navigation_selection_color">צבע בחירה</string>
+    <string name="native_floating_navigation_selection_color_sum">משנה את ההדגשה של הלשונית הנבחרת בסרגל הצף</string>
     <string name="plugin_loading_starting">מכין תכונות לאחר עדכון…</string>
     <string name="plugin_loading_progress">מכין תכונות… %1$d/%2$d</string>
     <string name="plugin_loading_channel">טעינת תכונות</string>

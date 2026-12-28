@@ -24,6 +24,7 @@ import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import com.wmods.wppenhacer.R
+import com.wmods.wppenhacer.utils.HomeButton
 import com.wmods.wppenhacer.xposed.core.WppCore
 import com.wmods.wppenhacer.xposed.core.components.AlertDialogWpp
 import com.wmods.wppenhacer.xposed.core.components.FMessageWpp
@@ -117,11 +118,10 @@ internal class GoogleTranslateChatUi(
     }
 
     fun install() {
-        MenuHome.addMenuItem { menu, activity ->
-            if (menu.findItem(R.string.google_translate) == null) {
-                menu.add(0, R.string.google_translate, 0, "Google Translate")
-                    .setOnMenuItemClickListener { showSettings(activity, null); true }
-            }
+        MenuHome.addMenuItem(HomeButton.GOOGLE_TRANSLATE) { menu, activity ->
+            menu.add(0, 0, 0, R.string.google_translate_name)
+                .setIcon(activity.getDrawable(R.drawable.ic_translate))
+                .setOnMenuItemClickListener { showSettings(activity, null); true }
         }
         installInfoCard(".ContactInfoActivity", "jid.UserJid")
         installInfoCard(".GroupChatInfoActivity", "jid.GroupJid")

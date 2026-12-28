@@ -1,11 +1,17 @@
 [NEW]
-* Added support for WhatsApp 2.26.49.93
+* Added support for WhatsApp 2.27.1. WhatsApp 2.26.45 and older are no longer supported
+* New "Automatic transcription" option: voice messages are transcribed as soon as they are downloaded or sent, using the selected provider and your own API quota
+* New "Organize home screen buttons" screen: drag the buttons into order and choose which ones stay on the toolbar and which go to the menu. It replaces "Show menu buttons as icons"
 
 [IMPROVED]
-* The Chats and Groups tab badges now count the same unread chats WhatsApp counts, so channels, status and hidden chats no longer raise them and chats marked as unread are counted
-* WhatsApp uses less memory over time: closed chats and screens are no longer kept in memory, and caches that grew for the whole session are now cleared
-* WhatsApp starts faster after an update, since several hook lookups now need a single search
+* Audio transcription no longer needs WhatsApp's transcription model download, and now shows the reason when it fails
+* Color options now have a button to restore the default color, and describe what each color changes
+* Options that depend on a disabled setting now look dimmed
 
 [FIXED]
-* Fixed the Home tabs failing to load with "Separate groups" on WhatsApp 2.26.49.93
-* Fixed WaEnhancer crashing when the screen was closed or rotated while backing up or restoring stickers
+* Fixed messages deleted by a group admin not being kept by anti-revoke
+* Fixed the deleted message icon not showing in some cases
+* Fixed the video player layout in the media preview, with the controls now below the video
+* Fixed the custom wallpaper not showing on the home screen with the native floating bar on
+* Fixed the hard to read contact verification text in the light theme
+* Fixed LSPosed and Vector showing an update when the latest version was already installed

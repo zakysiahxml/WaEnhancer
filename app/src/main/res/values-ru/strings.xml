@@ -39,7 +39,9 @@
     <string name="restart_whatsapp">Перезапустите WhatsApp</string>
     <string name="conversation">Экран Переписки</string>
     <string name="primary_color">Основной цвет</string>
+    <string name="primary_color_sum">Меняет акцентный цвет: кнопки, значки и выделения</string>
     <string name="background_color">Цвет заднего фона</string>
+    <string name="background_color_sum">Меняет фон экранов и панелей WhatsApp</string>
     <string name="novaconfig">Новый стиль настроек</string>
     <string name="novaconfig_sum">Включите новый стиль настроек с фотографией профиля на домашней панели</string>
     <string name="novofiltro">Поиск функций</string>
@@ -55,7 +57,9 @@
     <string name="showbio_sum">Отображать ваши сведения под заголовком панели инструментов</string>
     <string name="showbio">Показать сведения</string>
     <string name="bubble_left">Пузырь слева</string>
+    <string name="bubble_left_sum">Меняет цвет пузырьков полученных сообщений</string>
     <string name="bubble_right">Пузырь справа</string>
+    <string name="bubble_right_sum">Меняет цвет пузырьков отправленных сообщений</string>
     <string name="loading">Загрузка</string>
     <string name="imagequality">Изображения HD качества</string>
     <string name="imagequality_sum">Отправляйте изображения в HD качестве по умолчанию</string>
@@ -147,7 +151,7 @@
     <string name="chat">Чат</string>
     <string name="change_bubble_colors">Изменить цвета округлений</string>
     <string name="change_blubble_color_sum">Изменить цвет пузырьков на экране разговора</string>
-    <string name="default_color">Установить цвет #00000000 по умолчанию</string>
+    <string name="reset_color">Сбросить на цвет по умолчанию</string>
     <string name="enable_confirmation_to_send_sticker">Подтверждение перед отправкой Стикера</string>
     <string name="enable_confirmation_to_send_sticker_sum">Показать диалог перед отправкой Стикера</string>
     <string name="increase_video_size_limit">Увеличить размер лимита видео (MB)</string>
@@ -381,8 +385,12 @@
     <string name="grant_media_read">Разрешить чтение медиа</string>
     <string name="grant_reading_of_contacts">Разрешить чтение контактов</string>
     <string name="local_download">Локальная загрузка</string>
-    <string name="show_menu_buttons_as_icons">Отображать кнопки меню в виде значков</string>
-    <string name="show_menu_buttons_as_icons_sum">Отображает кнопки меню на главном экране в виде значков для быстрого доступа к ним</string>
+    <string name="home_buttons">Расположение кнопок главного экрана</string>
+    <string name="home_buttons_sum">Выберите порядок кнопок и какие из них останутся на верхней панели</string>
+    <string name="home_buttons_message">Перетаскивайте, чтобы изменить порядок. Включите кнопки, которые должны быть на верхней панели; остальные попадут в меню.</string>
+    <string name="home_buttons_toolbar">На верхней панели</string>
+    <string name="home_buttons_menu">В меню</string>
+    <string name="home_buttons_empty">Нет включённых кнопок. Включите хотя бы одну, чтобы настроить расположение.</string>
     <string name="starting_cache">Запуск кэша хуков в WhatsApp. Это может занять некоторое время.</string>
     <string name="bridge_error">Сбой моста: включите системную структуру в Lsposed и перезагрузите устройство</string>
     <string name="disable_battery_optimization">Отключить оптимизацию батареи</string>
@@ -399,6 +407,12 @@
     <string name="custom_privacy_per_contact_sum">Активировать пользовательскую кнопку конфиденциальности на экране контактной информации</string>
     <string name="transcription_provider">Поставщик транскрипции</string>
     <string name="transcription_provider_sum">Выберите службу ИИ для аудиотранскрипции</string>
+    <string name="auto_transcription">Автоматическая транскрипция</string>
+    <string name="auto_transcription_sum">Расшифровывать каждое голосовое сообщение сразу после загрузки или отправки. Каждое аудио отправляется выбранному провайдеру и расходует вашу квоту API</string>
+    <string name="transcription_failed">Ошибка транскрипции: %s</string>
+    <string name="transcription_invalid_api_key">Недействительный ключ API. Проверьте ключ транскрипции в настройках WAE.</string>
+    <string name="transcription_network_error">ошибка сети</string>
+    <string name="transcription_timeout_error">сервер слишком долго не отвечал</string>
     <string name="assemblyai">Включить AssemblyAI</string>
     <string name="assemblyai_sum">Заменяет стандартную транскрипцию Whatsapp на AssemblyAI</string>
     <string name="assemblyai_key">Ключ API AssemblyAI</string>
@@ -442,6 +456,7 @@
     <string name="view_seen_tick">Вид просмотрен</string>
     <string name="view_seen_tick_sum">Показывать значок, если сообщение было отправлено получателю или виден уникальный вид</string>
     <string name="text_color">Цвет текста</string>
+    <string name="text_color_sum">Меняет цвет текста в WhatsApp</string>
     <string name="disable_the_proximity_sensor">Отключить выключение экрана при датчике приближения</string>
     <string name="disable_the_proximity_sensor_sum">Отключить экран на датчик приближения для всего WhatsApp</string>
     <string name="disable_status_in_the_profile_photo">Отключить статус на фото профиля</string>
@@ -549,7 +564,9 @@
     <string name="native_floating_navigation">Нативная плавающая навигация</string>
     <string name="native_floating_navigation_sum">Включает собственную плавающую нижнюю панель WhatsApp, которая ещё внедряется (Android 11+)</string>
     <string name="native_floating_navigation_bg_color">Цвет фона</string>
+    <string name="native_floating_navigation_bg_color_sum">Меняет фон плавающей панели</string>
     <string name="native_floating_navigation_selection_color">Цвет выделения</string>
+    <string name="native_floating_navigation_selection_color_sum">Меняет выделение выбранной вкладки на плавающей панели</string>
     <string name="plugin_loading_starting">Подготовка функций после обновления…</string>
     <string name="plugin_loading_progress">Подготовка функций… %1$d/%2$d</string>
     <string name="plugin_loading_channel">Загрузка функций</string>

@@ -11,6 +11,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.preference.PreferenceManager
 import com.google.android.material.appbar.MaterialToolbar
 import com.wmods.wppenhacer.R
+import com.wmods.wppenhacer.xposed.utils.RootCmds
 import java.io.BufferedReader
 import java.io.DataOutputStream
 import java.io.InputStreamReader
@@ -65,17 +66,17 @@ class CallRecordingSettingsActivity : AppCompatActivity() {
             var rootOutput = ""
             try {
                 Log.d(TAG, "Executing su command...")
-                val process = Runtime.getRuntime().exec("su")
+                val process = Runtime.getRuntime().exec(RootCmds.su)
                 val output = DataOutputStream(process.outputStream)
                 val reader = BufferedReader(InputStreamReader(process.inputStream))
-                output.writeBytes("id\n")
-                output.writeBytes("exit\n")
+                output.writeBytes(RootCmds.idCmd)
+                output.writeBytes(RootCmds.exitCmd)
                 output.flush()
                 rootOutput = reader.readLines().joinToString("")
 
                 val exitCode = process.waitFor()
                 Log.d(TAG, "Root check exit code: $exitCode, output: $rootOutput")
-                hasRoot = exitCode == 0 && rootOutput.contains("uid=0")
+                hasRoot = exitCode == 0 && rootOutput.contains(RootCmds.uid0)
             } catch (exception: Exception) {
                 Log.e(TAG, "Root check exception: ${exception.message}")
                 hasRoot = false

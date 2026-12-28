@@ -44,7 +44,9 @@
     <string name="restart_whatsapp">Mulai ulang WhatsApp</string>
     <string name="conversation">Layar Percakapan</string>
     <string name="primary_color">Warna Primer</string>
+    <string name="primary_color_sum">Mengubah warna aksen: tombol, ikon, dan sorotan</string>
     <string name="background_color">Warna latar belakang</string>
+    <string name="background_color_sum">Mengubah latar belakang layar dan bilah WhatsApp</string>
     <string name="novaconfig">Gaya Setelan Baru</string>
     <string name="novaconfig_sum">Aktifkan gaya setelan baru dengan foto profil di layar beranda</string>
     <string name="novofiltro">Fungsi Pencarian</string>
@@ -61,7 +63,9 @@
     <string name="showbio_sum">Tampilkan bio Anda dibawah nama</string>
     <string name="showbio">Tampilkan Bio</string>
     <string name="bubble_left">Gelembung Kiri</string>
+    <string name="bubble_left_sum">Mengubah warna gelembung pesan yang diterima</string>
     <string name="bubble_right">Gelembung Kanan</string>
+    <string name="bubble_right_sum">Mengubah warna gelembung pesan yang dikirim</string>
     <string name="loading">Memuat</string>
     <string name="imagequality">Gambar Kualitas HD</string>
     <string name="imagequality_sum">Kirim gambar dalam kualitas HD</string>
@@ -158,7 +162,7 @@ Harap gunakan versi WhatsApp yang didukung!</string>
     <string name="chat">Obrolan</string>
     <string name="change_bubble_colors">Ubah Warna Gelembung</string>
     <string name="change_blubble_color_sum">Ubah warna gelembung di layar percakapan</string>
-    <string name="default_color">Atur warna #00000000 ke warna default</string>
+    <string name="reset_color">Atur ulang ke warna default</string>
     <string name="enable_confirmation_to_send_sticker">Konfirmasi Sebelum Mengirim Stiker</string>
     <string name="enable_confirmation_to_send_sticker_sum">Tampilkan dialog sebelum mengirim stiker</string>
     <string name="increase_video_size_limit">Tingkatkan batas ukuran Video (MB)</string>
@@ -396,8 +400,12 @@ Saat Anda mengaktifkan bekukan \"terakhir dilihat dan online\", Anda tidak dapat
     <string name="grant_media_read">Beri izin membaca media</string>
     <string name="grant_reading_of_contacts">Beri izin membaca kontak</string>
     <string name="local_download">Unduhan Lokal</string>
-    <string name="show_menu_buttons_as_icons">Tampilkan tombol menu sebagai ikon</string>
-    <string name="show_menu_buttons_as_icons_sum">Menampilkan tombol menu di layar beranda sebagai ikon agar mudah diakses</string>
+    <string name="home_buttons">Atur tombol layar beranda</string>
+    <string name="home_buttons_sum">Pilih urutan tombol dan tombol mana yang tetap di bilah atas</string>
+    <string name="home_buttons_message">Seret untuk mengubah urutan. Aktifkan tombol yang ingin tetap di bilah atas; yang lain masuk ke menu.</string>
+    <string name="home_buttons_toolbar">Di bilah atas</string>
+    <string name="home_buttons_menu">Di menu</string>
+    <string name="home_buttons_empty">Tidak ada tombol yang aktif. Aktifkan setidaknya satu untuk mengaturnya.</string>
     <string name="starting_cache">Memulai cache hook di WhatsApp. Ini mungkin membutuhkan waktu.</string>
     <string name="bridge_error">Jembatan gagal: Aktifkan Kerangka Kerja Sistem di Lposed dan mulai ulang perangkat</string>
     <string name="disable_battery_optimization">Nonaktifkan pengoptimalan baterai</string>
@@ -414,6 +422,12 @@ Saat Anda mengaktifkan bekukan \"terakhir dilihat dan online\", Anda tidak dapat
     <string name="custom_privacy_per_contact_sum">Aktifkan tombol privasi kustom di layar informasi kontak</string>
     <string name="transcription_provider">Penyedia Transkripsi</string>
     <string name="transcription_provider_sum">Pilih layanan AI untuk transkripsi audio</string>
+    <string name="auto_transcription">Transkripsi otomatis</string>
+    <string name="auto_transcription_sum">Transkripsikan setiap pesan suara segera setelah diunduh atau dikirim. Setiap audio dikirim ke penyedia yang dipilih dan memakai kuota API Anda</string>
+    <string name="transcription_failed">Transkripsi gagal: %s</string>
+    <string name="transcription_invalid_api_key">Kunci API tidak valid. Periksa kunci transkripsi di pengaturan WAE.</string>
+    <string name="transcription_network_error">kesalahan jaringan</string>
+    <string name="transcription_timeout_error">server terlalu lama merespons</string>
     <string name="assemblyai">Aktifkan AssemblyAI</string>
     <string name="assemblyai_sum">Mengganti transkripsi WhatsApp bawaan dengan AssemblyAI</string>
     <string name="assemblyai_key">Kunci API AssemblyAI</string>
@@ -457,6 +471,7 @@ Saat Anda mengaktifkan bekukan \"terakhir dilihat dan online\", Anda tidak dapat
     <string name="view_seen_tick">Lihat Tanda Centang</string>
     <string name="view_seen_tick_sum">Tampilkan ikon jika tampilan pesan telah terkirim ke penerima atau tampilan unik telah dilihat</string>
     <string name="text_color">Warna teks</string>
+    <string name="text_color_sum">Mengubah warna teks WhatsApp</string>
     <string name="disable_the_proximity_sensor">Nonaktifkan fitur mati layar pada sensor jarak</string>
     <string name="disable_the_proximity_sensor_sum">Nonaktifkan fitur mati layar pada sensor jarak untuk seluruh WhatsApp</string>
     <string name="disable_status_in_the_profile_photo">Nonaktifkan status di foto profil</string>
@@ -552,7 +567,9 @@ Saat Anda mengaktifkan bekukan \"terakhir dilihat dan online\", Anda tidak dapat
     <string name="native_floating_navigation">Navigasi mengambang bawaan</string>
     <string name="native_floating_navigation_sum">Aktifkan bilah bawah mengambang milik WhatsApp yang masih diluncurkan bertahap (Android 11+)</string>
     <string name="native_floating_navigation_bg_color">Warna latar belakang</string>
+    <string name="native_floating_navigation_bg_color_sum">Mengubah latar belakang bilah mengambang</string>
     <string name="native_floating_navigation_selection_color">Warna pilihan</string>
+    <string name="native_floating_navigation_selection_color_sum">Mengubah sorotan tab yang dipilih di bilah mengambang</string>
     <string name="plugin_loading_starting">Menyiapkan fitur setelah pembaruan…</string>
     <string name="plugin_loading_progress">Menyiapkan fitur… %1$d/%2$d</string>
     <string name="plugin_loading_channel">Memuat fitur</string>

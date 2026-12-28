@@ -32,8 +32,10 @@ jobs:
         run: |
           VERSION=$(grep 'versionName' app/build.gradle.kts | sed -n 's/.*versionName = "\([^ ]*\).*/\1/p')
           VERSION_CODE=$(grep 'versionCode' app/build.gradle.kts | sed -n 's/.*versionCode = \([0-9]*\).*/\1/p')
+          SHA8=$(git rev-parse HEAD | cut -c1-8 | tr '[:lower:]' '[:upper:]')
           echo "version=$VERSION" >> $GITHUB_OUTPUT
-          echo "tag=$VERSION_CODE-$VERSION" >> $GITHUB_OUTPUT
+          echo "version_code=$VERSION_CODE" >> $GITHUB_OUTPUT
+          echo "tag=${VERSION_CODE}-${VERSION}_(${SHA8})" >> $GITHUB_OUTPUT
 
       - name: Download release assets
         env:
@@ -64,6 +66,12 @@ jobs:
           GH_TOKEN: ${{ secrets.LSPOSED_TOKEN }}
         run: |
           TAG="${{ steps.vars.outputs.tag }}"
+          VERSION_CODE="${{ steps.vars.outputs.version_code }}"
+          gh release list -R "$LSPOSED_REPO" -L 100 --json tagName -q '.[].tagName' | while read -r OLD_TAG; do
+            if [[ "$OLD_TAG" == "$VERSION_CODE-"* && "$OLD_TAG" != "$TAG" ]]; then
+              gh release delete "$OLD_TAG" -R "$LSPOSED_REPO" --cleanup-tag -y < /dev/null
+            fi
+          done
           if gh release view "$TAG" -R "$LSPOSED_REPO" > /dev/null 2>&1; then
             gh release edit "$TAG" -R "$LSPOSED_REPO" --title "WaEnhancer ${{ steps.vars.outputs.version }}" -F release/notes.md
             gh release view "$TAG" -R "$LSPOSED_REPO" --json assets -q '.assets[].name' | grep '\.apk$' | while read -r ASSET; do

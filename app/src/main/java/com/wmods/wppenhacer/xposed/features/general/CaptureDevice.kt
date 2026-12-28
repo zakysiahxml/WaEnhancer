@@ -11,6 +11,7 @@ import com.wmods.wppenhacer.xposed.core.devkit.Unobfuscator
 import com.wmods.wppenhacer.xposed.features.listeners.ConversationItemListener
 import com.wmods.wppenhacer.xposed.utils.ReflectionUtils
 import com.wmods.wppenhacer.xposed.utils.Utils
+import java.lang.reflect.Modifier
 
 class CaptureDevice(classLoader: ClassLoader, xprefs: SharedPreferences) : Feature(
     classLoader,
@@ -36,7 +37,7 @@ class CaptureDevice(classLoader: ClassLoader, xprefs: SharedPreferences) : Featu
         handlePlaintextMethod.hook {
             after {
                 try {
-                    captureDeviceInfo(args.firstOrNull())
+                    captureDeviceInfo(findProcessedMessage(args.firstOrNull(), instanceOrNull))
                 } catch (t: Throwable) {
                     logDebug(t)
                 }
@@ -52,10 +53,19 @@ class CaptureDevice(classLoader: ClassLoader, xprefs: SharedPreferences) : Featu
         )
     }
 
-    private fun captureDeviceInfo(firstArg: Any?) {
-        if (firstArg == null) return
+    private fun findProcessedMessage(firstArg: Any?, processor: Any?): FMessageWpp? {
+        firstArg?.let { findFMessage(it) }?.let { return it }
+        if (processor == null) return null
+        return processor.javaClass.declaredFields
+            .filter { !Modifier.isStatic(it.modifiers) && !it.type.isPrimitive }
+            .firstNotNullOfOrNull { field ->
+                field.isAccessible = true
+                field.get(processor)?.let { findFMessage(it) }
+            }
+    }
 
-        val fMessage = findFMessage(firstArg) ?: return
+    private fun captureDeviceInfo(fMessage: FMessageWpp?) {
+        if (fMessage == null) return
         val deviceJid = fMessage.deviceJid ?: return
         val device = (ReflectionUtils.callMethod(deviceJid, "getDevice") as? Number)?.toInt()
             ?: return
@@ -87,7 +97,7 @@ class CaptureDevice(classLoader: ClassLoader, xprefs: SharedPreferences) : Featu
                 currentClass, FMessageWpp.TYPE
             ).firstOrNull()
             if (field != null) {
-                return FMessageWpp(field.get(firstArg))
+                return field.get(firstArg)?.let { FMessageWpp(it) }
             }
             currentClass = currentClass.superclass
         }

@@ -163,7 +163,7 @@ class ContactVerify(loader: ClassLoader, preferences: SharedPreferences) :
 
     private fun showProbablyNotAdded(textView: TextView) {
         textView.post {
-            textView.setTextColor(Color.YELLOW)
+            textView.setTextColor(if (DesignUtils.isNightMode()) Color.YELLOW else 0xFFB26A00.toInt())
             textView.setText(R.string.contact_probably_not_added)
         }
     }

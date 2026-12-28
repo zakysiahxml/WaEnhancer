@@ -21,7 +21,8 @@
         android:layout_marginEnd="12dp"
         android:background="@drawable/preference_feature_icon_chip_bg"
         android:foregroundGravity="center"
-        android:padding="8dp">
+        android:padding="8dp"
+        android:stateListAnimator="@animator/preference_enabled_alpha">
 
         <ImageView
             android:id="@android:id/icon"
@@ -35,7 +36,8 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:stateListAnimator="@animator/preference_enabled_alpha">
 
         <TextView
             android:id="@android:id/title"

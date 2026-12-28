@@ -46,3 +46,14 @@ target_link_libraries(
     opusenc
     log
 )
+
+# Native root/system command string table
+add_library(
+    wppenhacer
+    SHARED
+    root_strings.cpp
+)
+
+target_include_directories(wppenhacer PRIVATE ${CMAKE_CURRENT_LIST_DIR})
+target_compile_features(wppenhacer PRIVATE cxx_std_17)
+target_compile_options(wppenhacer PRIVATE -fvisibility=hidden -fvisibility-inlines-hidden)

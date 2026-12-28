@@ -59,9 +59,12 @@ class Stickers(classLoader: ClassLoader, preferences: SharedPreferences) :
         }
 
         hookOutlineStep("sticker style") {
-            Unobfuscator.loadStickerStyleConstructor(classLoader).hook {
+            val constructor = Unobfuscator.loadStickerStyleConstructor(classLoader)
+            val outlineEnabledIndex = constructor.parameterTypes
+                .indexOfFirst { it == Boolean::class.javaPrimitiveType }
+            constructor.hook {
                 before {
-                    args[STYLE_ARG_OUTLINE_ENABLED] = false
+                    args[outlineEnabledIndex] = false
                 }
             }
         }
@@ -166,7 +169,6 @@ class Stickers(classLoader: ClassLoader, preferences: SharedPreferences) :
     }
 
     private companion object {
-        const val STYLE_ARG_OUTLINE_ENABLED = 2
         const val FRAME_ARG_DRAW_OUTLINE = 6
         const val MULTI_SELECT_SEARCH_DEPTH = 3
         val MULTI_SELECT_VIEWS = listOf(

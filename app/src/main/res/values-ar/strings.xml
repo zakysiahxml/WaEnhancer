@@ -39,7 +39,9 @@
     <string name="restart_whatsapp">إعادة تشغيل واتساب</string>
     <string name="conversation">شاشة المحادثة</string>
     <string name="primary_color">اللون الأساسي</string>
+    <string name="primary_color_sum">يغيّر لون التمييز: الأزرار والأيقونات والعناصر المميزة</string>
     <string name="background_color">لون الخلفية </string>
+    <string name="background_color_sum">يغيّر خلفية شاشات وأشرطة واتساب</string>
     <string name="novaconfig">نمط الإعدادات الجديدة</string>
     <string name="novaconfig_sum">تمكين نمط الإعدادات الجديدة، مع صورة الملف الشخصي على شريط أدوات الشاشة الرئيسية</string>
     <string name="novofiltro">وظائف البحث</string>
@@ -55,7 +57,9 @@
     <string name="showbio_sum">اعرض سيرتك الذاتية أسفل عنوان شريط الأدوات</string>
     <string name="showbio">اعرض السيرة الذاتية</string>
     <string name="bubble_left">فقاعة اليسار</string>
+    <string name="bubble_left_sum">يغيّر لون فقاعة الرسائل المستلمة</string>
     <string name="bubble_right">فقاعة اليمين</string>
+    <string name="bubble_right_sum">يغيّر لون فقاعة الرسائل المرسلة</string>
     <string name="loading">جاري التحميل</string>
     <string name="imagequality">إرسال الصورة بجودة HD</string>
     <string name="imagequality_sum">إرسال الصور بجودة HD</string>
@@ -147,7 +151,7 @@
     <string name="chat">الدردشة</string>
     <string name="change_bubble_colors">تغيير ألوان الفقاعات</string>
     <string name="change_blubble_color_sum">تغيير لون الفقاعة على شاشة المحادثة</string>
-    <string name="default_color">تعيين اللون #00000000 إلى اللون الافتراضي</string>
+    <string name="reset_color">إعادة التعيين إلى اللون الافتراضي</string>
     <string name="enable_confirmation_to_send_sticker">تأكيد قبل إرسال الملصق</string>
     <string name="enable_confirmation_to_send_sticker_sum">إظهار مربع حوار قبل إرسال الملصق</string>
     <string name="increase_video_size_limit">زيادة حجم الفيديو (ميغابايت)</string>
@@ -381,8 +385,12 @@
     <string name="grant_media_read">منح قراءة الوسائط</string>
     <string name="grant_reading_of_contacts">منح قراءة جهات الاتصال</string>
     <string name="local_download">مكان التحميل</string>
-    <string name="show_menu_buttons_as_icons">إظهار أزرار القائمة كأيقونات</string>
-    <string name="show_menu_buttons_as_icons_sum">إظهار أزرار القائمة على الشاشة الرئيسية كأيقونات لتسهيل الوصول إليها</string>
+    <string name="home_buttons">ترتيب أزرار الشاشة الرئيسية</string>
+    <string name="home_buttons_sum">اختر ترتيب الأزرار وأيها يبقى في الشريط العلوي</string>
+    <string name="home_buttons_message">اسحب لتغيير الترتيب. فعّل الأزرار التي تريد إبقاءها في الشريط العلوي، وتنتقل البقية إلى القائمة.</string>
+    <string name="home_buttons_toolbar">في الشريط العلوي</string>
+    <string name="home_buttons_menu">في القائمة</string>
+    <string name="home_buttons_empty">لا توجد أزرار مفعّلة. فعّل زرًا واحدًا على الأقل لترتيبها.</string>
     <string name="starting_cache">بدء ربط ذاكرة التخزين المؤقت في واتساب. قد يستغرق ذلك بعض الوقت.</string>
     <string name="bridge_error">فشل الربط: تمكين إطار النظام في Lsposed وإعادة تشغيل الجهاز</string>
     <string name="disable_battery_optimization">تعطيل تحسين البطارية</string>
@@ -399,6 +407,12 @@
     <string name="custom_privacy_per_contact_sum">قم بتنشيط الخصوصية المخصص على شاشة معلومات الاتصال</string>
     <string name="transcription_provider">مزود خدمات النسخ</string>
     <string name="transcription_provider_sum">اختر خدمة الذكاء الاصطناعي للنسخ الصوتي</string>
+    <string name="auto_transcription">النسخ التلقائي</string>
+    <string name="auto_transcription_sum">نسخ كل رسالة صوتية فور تنزيلها أو إرسالها. يُرسل كل مقطع صوتي إلى المزوّد المحدد ويستهلك من حصة API الخاصة بك</string>
+    <string name="transcription_failed">فشل النسخ: %s</string>
+    <string name="transcription_invalid_api_key">مفتاح API غير صالح. تحقق من مفتاح النسخ في إعدادات WAE.</string>
+    <string name="transcription_network_error">خطأ في الشبكة</string>
+    <string name="transcription_timeout_error">استغرق الخادم وقتًا طويلاً للرد</string>
     <string name="assemblyai">تمكين(AssemblyAI)</string>
     <string name="assemblyai_sum">استبدال النسخ الافتراضي لـ WhatsApp بـ AssemblyAI</string>
     <string name="assemblyai_key">مفتاح واجهة برمجة تطبيقات AssemblyAI</string>
@@ -442,6 +456,7 @@
     <string name="view_seen_tick">عرض علامة المشاهدة</string>
     <string name="view_seen_tick_sum">إظهار أيقونة إذا تم إرسال عرض الرسالة إلى المستلم أو إذا تمت رؤية عرض فريد</string>
     <string name="text_color">لون النص</string>
+    <string name="text_color_sum">يغيّر لون نصوص واتساب</string>
     <string name="disable_the_proximity_sensor">تعطيل إيقاف تشغيل الشاشة عند تشغيل مستشعر القرب</string>
     <string name="disable_the_proximity_sensor_sum">تعطيل إيقاف تشغيل الشاشة على مستشعر القرب لتطبيق واتساب بالكامل</string>
     <string name="disable_status_in_the_profile_photo">تعطيل الحالة في صورة الملف الشخصي</string>
@@ -549,7 +564,9 @@
     <string name="native_floating_navigation">شريط التنقل العائم الأصلي</string>
     <string name="native_floating_navigation_sum">تفعيل شريط التنقل السفلي العائم الخاص بواتساب الذي لا يزال قيد الطرح (أندرويد 11+)</string>
     <string name="native_floating_navigation_bg_color">لون الخلفية</string>
+    <string name="native_floating_navigation_bg_color_sum">يغيّر خلفية الشريط العائم</string>
     <string name="native_floating_navigation_selection_color">لون التحديد</string>
+    <string name="native_floating_navigation_selection_color_sum">يغيّر تمييز علامة التبويب المحددة في الشريط العائم</string>
     <string name="plugin_loading_starting">جارٍ تجهيز الميزات بعد التحديث…</string>
     <string name="plugin_loading_progress">جارٍ تجهيز الميزات… %1$d/%2$d</string>
     <string name="plugin_loading_channel">تحميل الميزات</string>

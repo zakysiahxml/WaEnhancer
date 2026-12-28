@@ -25,7 +25,8 @@
             android:layout_height="36dp"
             android:layout_marginEnd="12dp"
             android:background="@drawable/preference_feature_icon_chip_bg"
-            android:padding="8dp">
+            android:padding="8dp"
+            android:stateListAnimator="@animator/preference_enabled_alpha">
             <ImageView
                 android:id="@android:id/icon"
                 android:layout_width="match_parent"
@@ -38,7 +39,8 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:stateListAnimator="@animator/preference_enabled_alpha">
             <TextView
                 android:id="@android:id/title"
                 android:layout_width="match_parent"
@@ -60,6 +62,7 @@
             android:layout_width="48dp"
             android:layout_height="wrap_content"
             android:gravity="center"
+            android:stateListAnimator="@animator/preference_enabled_alpha"
             android:textAppearance="?attr/textAppearanceLabelMedium"
             android:textColor="?attr/colorPrimary"
             android:visibility="gone" />
